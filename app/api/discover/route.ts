@@ -5,25 +5,12 @@ import { AI_OFF, errorResponse, gemini } from "@/lib/gemini";
 const IDS = CATEGORIES.map((c) => c.id) as CategoryId[];
 const label = (id: CategoryId) => CATEGORIES.find((c) => c.id === id)!.label;
 
-function shuffle<T>(a: T[]) {
-  const b = [...a];
-  for (let i = b.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [b[i], b[j]] = [b[j], b[i]];
-  }
-  return b;
-}
-// n categories, as varied as the pool allows (repeats only when the pool is smaller than n).
-// With weights, heavier categories tend to come first and fill the extra slots more often.
-const draw = (n: number, pool: CategoryId[], weight?: (id: CategoryId) => number) => {
-  const w = (id: CategoryId) => (weight ? weight(id) : 1);
-  const p = pool.length ? pool : IDS;
-  // Weighted shuffle: each category gets a random key skewed by its weight (Efraimidis–Spirakis).
-  const s = p.map((id) => ({ id, k: Math.random() ** (1 / w(id)) })).sort((a, b) => b.k - a.k).map((x) => x.id);
-  if (!weight) return Array.from({ length: n }, (_, i) => s[i % s.length]);
-  const total = s.reduce((t, id) => t + w(id), 0);
-  const pick = () => { let r = Math.random() * total; return s.find((id) => (r -= w(id)) < 0) ?? s[0]; };
-  return shuffle([...s.slice(0, n), ...Array.from({ length: Math.max(0, n - s.length) }, pick)]);
+// n categories, picked at random in proportion to their weight (a category can come up more than once).
+const draw = (n: number, weight: (id: CategoryId) => number) => {
+  const pool = IDS.filter((id) => weight(id) > 0);
+  if (!pool.length) return draw(n, () => 1); // everything passed on: start over with all categories
+  const total = pool.reduce((t, id) => t + weight(id), 0);
+  return Array.from({ length: n }, () => { let r = Math.random() * total; return pool.find((id) => (r -= weight(id)) < 0) ?? pool[0]; });
 };
 
 const SYSTEM = `You write content for "For the Curious", an app for curious people with a few free minutes.
@@ -60,20 +47,17 @@ export async function POST(req: Request) {
     : FALLBACK);
   const interests = (Array.isArray(body.interests) ? body.interests : []).filter((i: string) => IDS.includes(i as CategoryId)) as CategoryId[];
   const seen = (Array.isArray(body.seen) ? body.seen : []).filter((s: unknown) => typeof s === "string").slice(-150).map((s: string) => s.slice(0, 200));
-  // Taste from Explore (open +1, question +2, like +3, pass -3): positive = preferred, and the higher the more often.
-  // -9 or less (about three passes) = stop preferring it.
+  // Taste from Explore (open +1, question +2, like +3, pass -3).
   const taste = body.taste && typeof body.taste === "object" ? body.taste : {};
   const score = (id: CategoryId) => Number(taste[id]) || 0;
 
-  // Preferred = interests + liked categories. Always mix in others so discovery isn't a bubble.
-  const preferred = [...new Set([...interests, ...IDS.filter((i) => score(i) > 0)])].filter((i) => score(i) > -9);
-  const others = IDS.filter((i) => !preferred.includes(i) && score(i) > -9);
-  const weight = (i: CategoryId) => (interests.includes(i) ? 3 : 0) + Math.max(1, score(i)); // a picked interest counts like one like; draw() falls back to all if empty
+  // The categories the user picked come up most. Others appear now and then, more as the user shows interest
+  // (save +3, question +2, open +1) and not at all after a "Not for me" outweighs it.
+  // Fresh account with 2 picks: about 1 card in 8 from other categories.
+  const weight = (i: CategoryId) => (interests.includes(i) ? Math.max(1, 10 + score(i)) : Math.max(0, 0.5 + score(i)));
   const plan = feed
-    ? { facts: preferred.length ? shuffle([...draw(4, preferred, weight), ...draw(2, others)]) : draw(6, IDS), topics: [] as CategoryId[], suggestions: [] as CategoryId[] }
-    : preferred.length
-      ? { facts: [...draw(2, preferred, weight), ...draw(1, others)], topics: [...shuffle(preferred), ...shuffle(others)].slice(0, 4), suggestions: [...draw(2, preferred, weight), ...draw(1, others)] }
-      : { facts: draw(3, IDS), topics: draw(4, IDS), suggestions: draw(3, IDS) };
+    ? { facts: draw(6, weight), topics: [] as CategoryId[], suggestions: [] as CategoryId[] }
+    : { facts: draw(3, weight), topics: draw(4, weight), suggestions: draw(3, weight) };
 
   const list = (cats: CategoryId[]) => (cats.length ? `, one per category in this order: ${cats.map(label).join("; ")}` : " (return an empty array)");
   const prompt = `Create:

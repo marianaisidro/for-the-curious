@@ -28,7 +28,8 @@
 }
 
 * { box-sizing: border-box; margin: 0; }
-body { background: var(--bg); color: var(--headings); font-family: var(--font-sans), system-ui, sans-serif; }
+body { background: var(--bg); color: var(--headings); font-family: var(--font-sans), system-ui, sans-serif; min-height: 100svh; display: flex; flex-direction: column; }
+body > main { flex: 1; } /* short pages push the footer to the bottom of the screen */
 a { color: inherit; text-decoration: none; }
 button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; background: none; }
@@ -285,12 +286,13 @@ a.chip:hover, button.chip:hover { background: var(--chip-hover, var(--bg-hover))
 .fact-modal .more { flex: 0 1 auto; min-height: 0; gap: 0; } /* shrinks (and scrolls) only once the modal hits its max height */
 .fact-modal .more-thread { padding: 32px 32px 32px; }
 .fact-modal .more-q { align-self: stretch; max-width: none; margin-left: 56px; border-radius: 12px; }
-.ask-main .more-thread { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; mask-image: linear-gradient(transparent, #000 84px); }
+.ask-main .more-thread { flex: 1; }
 .ask-main .more-thread > :first-child { margin-top: auto; } /* bottom-aligned without breaking scroll */
-/* Modal: reads from the top; when the text is too long it scrolls and fades out at the top (once scrolled) and at the bottom (while there is more below). */
+/* Modal and Ask: when the text is too long it scrolls and fades out at the top (once scrolled) and at the bottom (while there is more below). */
 @property --fade-top { syntax: "<length>"; inherits: false; initial-value: 0px; }
 @property --fade-bot { syntax: "<length>"; inherits: false; initial-value: 0px; }
-.fact-modal .more-thread { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; mask-image: linear-gradient(transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bot)), transparent); animation: more-fade linear both; animation-timeline: scroll(self); }
+.fact-modal .more-thread { flex: 0 1 auto; }
+.fact-modal .more-thread, .ask-main .more-thread { min-height: 0; overflow-y: auto; scrollbar-width: none; mask-image: linear-gradient(transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bot)), transparent); animation: more-fade linear both; animation-timeline: scroll(self); }
 @keyframes more-fade { from { --fade-top: 0px; --fade-bot: 84px; } 5%, 95% { --fade-top: 84px; --fade-bot: 84px; } to { --fade-top: 84px; --fade-bot: 0px; } }
 body:has(.fact-modal[open]) { overflow: hidden; }
 

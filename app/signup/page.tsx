@@ -39,8 +39,8 @@ export default function SignUp() {
   function submit(e: React.FormEvent) {
     e.preventDefault();
     // Testing mode: name only, and every sign-up starts onboarding fresh.
-    // ponytail: the email field is only in the design for now; nothing reads or stores it until real auth arrives.
-    saveUser({ name: name.trim(), email: "", interests: [] });
+    // No email for now: real accounts (and the data protection they need) are still being decided.
+    saveUser({ name: name.trim(), interests: [] });
     const next = new URLSearchParams(location.search).get("next");
     router.push(`/onboarding?next=${encodeURIComponent(safeNext(next))}`);
   }
@@ -64,9 +64,6 @@ export default function SignUp() {
         </div>
         <label className="field"><span>Name<i aria-hidden>*</i></span>
           <input value={name} onChange={(e) => setName(e.target.value)} required autoFocus autoComplete="given-name" />
-        </label>
-        <label className="field"><span>Email<i aria-hidden>*</i></span>
-          <input type="email" name="email" autoComplete="email" />
         </label>
         <div className="signup-actions">
           <button className="btn" type="submit" disabled={!name.trim()}>Create account</button>

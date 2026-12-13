@@ -6,7 +6,7 @@ export { CATEGORIES, category, chipStyle, type CategoryId } from "./categories";
 import type { CategoryId } from "./categories";
 
 // style / when: onboarding answers, kept for when the prompts use them (not read anywhere yet).
-export type User = { name: string; email: string; interests: CategoryId[]; style?: string; when?: string };
+export type User = { name: string; interests: CategoryId[]; style?: string; when?: string };
 
 // ponytail: fake login in localStorage, swap for real auth + DB once the frontend is final.
 const KEY = "ftc-user";
