@@ -49,7 +49,10 @@ export type Saved = { text: string; category: CategoryId; title?: string };
 const SAVED_KEY = "ftc-saved";
 export const getSaved = (): Saved[] => JSON.parse(tasteStore().getItem(SAVED_KEY) ?? "[]");
 export const isSaved = (text: string) => getSaved().some((s) => s.text === text);
+// The very first save puts a dot on the account menu so you know where saved facts live; opening Saved clears it.
+export const NEW_SAVED = "ftc-saved-dot"; // "1" = show the dot, "0" = seen
 export function setSaved(item: Saved, on: boolean) {
+  if (on && !localStorage.getItem(NEW_SAVED)) { localStorage.setItem(NEW_SAVED, "1"); dispatchEvent(new Event(NEW_SAVED)); }
   const rest = getSaved().filter((s) => s.text !== item.text);
   tasteStore().setItem(SAVED_KEY, JSON.stringify(on ? [item, ...rest] : rest));
 }

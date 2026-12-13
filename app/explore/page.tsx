@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { type Feed, nextBatch } from "@/lib/content";
+import { type Feed, lastBatch, nextBatch } from "@/lib/content";
+import { useRouter } from "next/navigation";
 import { Photo } from "../Photo";
 import Loader from "../Loader";
 import { CATEGORIES, type CategoryId, NUDGE, category, chipStyle, getTaste, isSaved, rate, revote, useUser } from "@/lib/user";
@@ -8,8 +9,16 @@ import PinMenu from "@/app/PinMenu";
 import More from "@/app/More";
 import Vote from "@/app/Vote";
 import { CloseIcon, HeartIcon } from "@/app/icons";
+import Tip from "@/app/Tip";
 
 type Fact = Feed["facts"][number];
+
+// First visit to Explore: how to save (and on mobile, how to read more). Shown once the first card is in.
+const TIP = [{ target: ".pin .pin-menu", title: "Save the ones you love", text: "Open ••• on a card to save it, or tell us it’s not for you." }];
+const TIP_MOBILE = [
+  { target: ".swipe-unit .card", title: "Save the ones you love", text: "Swipe right to save a fact, left to pass." },
+  { target: ".swipe-unit .swipe-caption", title: "Want to know more?", text: "Tap the card or scroll down to read more about it." },
+];
 
 // Filters survive in-app navigation for 2 minutes after leaving Explore. A refresh clears them (module memory).
 const KEEP = 2 * 60 * 1000;
@@ -21,7 +30,13 @@ const useMedia = (q: string) => useSyncExternalStore(
   () => false,
 );
 
+// Next keeps visited pages alive (Activity), so coming back would show the same cards.
+// A new key on every link visit starts Explore fresh with new cards; back/forward still restores where you were.
 export default function Explore() {
+  return <ExploreFresh key={useRouter().bfcacheId} />;
+}
+
+function ExploreFresh() {
   const user = useUser();
   const mobile = useMedia("(max-width: 760px)");
   const [facts, setFacts] = useState<Fact[]>([]);
@@ -45,7 +60,12 @@ export default function Explore() {
         // Real content never repeats; design-mode samples do, on purpose.
         setFacts((prev) => [...prev, ...(f.ai ? f.facts.filter((x) => !prev.some((p) => p.text === x.text)) : f.facts)]);
       })
-      .catch((e: Error) => setError(e.message))
+      // First batch failed (quota, outage): show your last batch rather than an error.
+      .catch((e: Error) => setFacts((prev) => {
+        const last = prev.length ? null : lastBatch();
+        if (!last) { setError(e.message); return prev; }
+        return last.facts;
+      }))
       .finally(() => { busy.current = false; setLoading(false); });
   }, [user]);
   useEffect(load, [load]);
@@ -75,6 +95,7 @@ export default function Explore() {
         {error && <p className="small" role="alert">{error}</p>} {/* only after you click Load more */}
         <button className="btn" onClick={load}>Load more</button>
       </>)}
+      {mobile ? <Tip key="m" id="explore-mobile" steps={TIP_MOBILE} /> : <Tip key="d" id="explore" steps={TIP} />}
     </section>
   );
 }

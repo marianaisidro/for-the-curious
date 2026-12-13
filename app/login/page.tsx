@@ -106,7 +106,8 @@ export default function Landing() {
           autoPlay ref={(v) => { if (v && matchMedia("(prefers-reduced-motion: reduce)").matches) v.pause(); }} />
         <div className="promo-copy">
           <div className="promo-head">
-            <h1 className="promo-title">Ask anything.<br />Get the why.</h1>
+            <h1 className="promo-title">Fun Facts,<br />for the curious minds</h1>
+            <p className="promo-sub">Search and explore facts</p>
             <div className="promo-actions desktop">
               <Link href="/signup" className="btn">Get started</Link>
               <Link href="/signup" className="btn btn-secondary">Log in</Link>

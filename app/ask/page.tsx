@@ -8,6 +8,10 @@ import More from "@/app/More";
 import Vote from "@/app/Vote";
 import PinMenu from "@/app/PinMenu";
 import { HeartIcon } from "@/app/icons";
+import Tip from "@/app/Tip";
+
+// First chat: point at Save (desktop: next to the answer; mobile: the ••• menu). Shows once the answer is in.
+const CHAT_TIP = [{ target: ".ask-side .vote, .ask-menu", title: "Save this topic", text: "Like it? Save it and find it later in your account, under Saved facts." }];
 
 const go = (q: string) => `/ask?q=${encodeURIComponent(q)}`;
 
@@ -56,6 +60,7 @@ function Chat({ q }: { q: string }) {
         <More f={{ text: q }} eager asked onFirst={setFirst} />
       </div>
       <div className="ask-side">{cat && <Vote vote={vote} onChoose={pick} />}</div>
+      <Tip id="chat" steps={CHAT_TIP} />
     </section>
   );
 }

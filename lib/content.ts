@@ -1,4 +1,5 @@
 import type { CategoryId } from "./categories";
+import { getUser } from "./user";
 
 // Placeholder art, shown until a card's Unsplash photo loads (app/Photo.tsx) or when there is none.
 export const ART = "/octopus.jpg";
@@ -44,6 +45,7 @@ function remember(feed: Feed) {
 // so the loader never flashes as a dot and vanishes.
 const ONE_C = 1300;
 async function fetchFeed(body: object): Promise<Feed> {
+  body = { ...body, style: getUser()?.style }; // how the user likes their facts (onboarding)
   const drawn = new Promise((r) => setTimeout(r, ONE_C));
   try { return await getFeed(body); } finally { await drawn; }
 }
@@ -60,26 +62,29 @@ async function getFeed(body: object): Promise<Feed> {
   return feed;
 }
 
-// Homepage. One request at a time (React runs effects twice in dev); falls back to sample content on any error.
-// The AI feed is kept in memory: going back to Home reuses it, a page refresh or 10 minutes get a new one.
-// Kept per set of interests, so a profile change (or another account) gets its own feed.
+// Homepage: a new feed every time you open Home (and every 10 minutes while you stay).
+// Each good feed is kept in this browser, per person; if Gemini fails (quota, outage) you get your own last feed back.
+// Only someone who never got a feed yet sees the hand-written FALLBACK.
+// One request at a time (React runs effects twice in dev).
 export const HOME_FRESH = 10 * 60 * 1000;
-let kept: { feed: Feed; at: number; for: string } | null = null;
+const lastKey = () => `ftc-last-feed:${getUser()?.name ?? ""}`;
 let pending: Promise<Feed> | null = null;
 export function discover(interests: CategoryId[], taste: object): Promise<Feed> {
-  const forKey = JSON.stringify(interests);
-  if (kept && kept.for === forKey && Date.now() - kept.at < HOME_FRESH) return Promise.resolve(kept.feed);
-  const at = Date.now(); // counted from the request, so the 10-minute timer on Home always finds it stale
   pending ??= fetchFeed({ interests, taste })
-    .then((f) => { kept = { feed: f, at, for: forKey }; return f; })
-    .catch(() => FALLBACK).finally(() => { pending = null; });
+    .then((f) => { localStorage.setItem(lastKey(), JSON.stringify(f)); return f; })
+    .catch(() => JSON.parse(localStorage.getItem(lastKey()) ?? "null") ?? FALLBACK)
+    .finally(() => { pending = null; });
   return pending;
 }
 
 // Explore: the next batch of 6 facts. Throws so the page can offer a retry.
-export const nextBatch = (interests: CategoryId[], taste: object) => fetchFeed({ kind: "feed", interests, taste });
+// Each good batch is kept per person, so a failed first batch can show your last one instead (lastBatch).
+const batchKey = () => `ftc-last-explore:${getUser()?.name ?? ""}`;
+export const nextBatch = (interests: CategoryId[], taste: object) => fetchFeed({ kind: "feed", interests, taste })
+  .then((f) => { localStorage.setItem(batchKey(), JSON.stringify(f)); return f; });
+export const lastBatch = (): Feed | null => JSON.parse(localStorage.getItem(batchKey()) ?? "null");
 
-export type Answer = { category?: CategoryId; topic?: string; title?: string; text: string; sources: { title: string; url: string }[] };
+export type Answer = { category?: CategoryId; topic?: string; title?: string; text: string; options?: string[]; sources: { title: string; url: string }[] };
 
 // Earlier questions and answers of the same chat, so a follow-up is answered in context.
 export type Turn = { q: string; a: string };
@@ -87,7 +92,7 @@ export type Turn = { q: string; a: string };
 // Same question in the same chat = one request (saves quota on re-renders and going back). Failed ones can be retried.
 const asked = new Map<string, Promise<Answer>>();
 export function askQuestion(question: string, history: Turn[] = []): Promise<Answer> {
-  const key = JSON.stringify([history, question]);
+  const key = JSON.stringify([history, question, getUser()?.style]);
   if (!asked.has(key)) asked.set(key, ask(question, history).catch((e) => { asked.delete(key); throw e; }));
   return asked.get(key)!;
 }
@@ -97,7 +102,7 @@ async function ask(question: string, history: Turn[]): Promise<Answer> {
   const res = await fetch("/api/ask", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ q: question, history }),
+    body: JSON.stringify({ q: question, history, style: getUser()?.style }),
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error ?? "Something went wrong. Please try again.");

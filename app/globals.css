@@ -28,7 +28,7 @@
 }
 
 * { box-sizing: border-box; margin: 0; }
-body { background: var(--bg); color: var(--headings); font-family: var(--font-sans), system-ui, sans-serif; min-height: 100svh; display: flex; flex-direction: column; }
+body { background: var(--bg); color: var(--headings); font-family: var(--font-sans), system-ui, sans-serif; min-height: 100svh; display: flex; flex-direction: column; transition: background-color 0.6s; } /* pages that take a category colour fade into it */
 body > main { flex: 1; } /* short pages push the footer to the bottom of the screen */
 a { color: inherit; text-decoration: none; }
 button, input, textarea { font: inherit; color: inherit; }
@@ -80,7 +80,9 @@ button:disabled { cursor: not-allowed; }
 .chip { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--hover-stroke); font-size: 12px; line-height: 1; color: var(--headings); white-space: nowrap;
   background: var(--chip, var(--bg)); transition: background 0.15s, border-color 0.15s; }
 a.chip:hover, button.chip:hover { background: var(--chip-hover, var(--bg-hover)); }
-.chip[aria-pressed="true"] { background: var(--chip-hover, var(--bg-hover)); border-color: var(--headings); box-shadow: inset 0 0 0 0.2px var(--headings); } /* hover colour + 1.2px stroke, layout unchanged */
+.chip[aria-pressed="true"] { background: var(--chip-on, var(--bg)); border-color: var(--headings); color: var(--headings-hover); } /* Figma: deeper colour + dark stroke */
+/* Once something is picked, the rest step back (Figma: 70%). */
+:is(.chips, .topic-chips):has(.chip[aria-pressed="true"]) .chip:not([aria-pressed="true"]) { opacity: 0.7; }
 .tag { flex: none; align-self: flex-start; }
 
 /* Composer (Figma "Composer"): underlined, send on the right. */
@@ -150,7 +152,7 @@ a.chip:hover, button.chip:hover { background: var(--chip-hover, var(--bg-hover))
 .promo-chips .chip[aria-pressed="true"] { background: var(--c); border-color: #36141599; color: var(--headings); box-shadow: none; opacity: 1; }
 .promo-head { display: flex; flex-direction: column; gap: 40px; }
 .promo-actions { display: flex; gap: 18px; }
-.promo-actions.mobile { display: none; }
+.promo-actions.mobile, .promo-sub { display: none; }
 .promo-actions .btn { background: var(--bg); color: var(--headings); }
 .promo-actions .btn-secondary { background: none; color: var(--bg); border-color: var(--bg); }
 .promo-actions .btn:hover:not(:disabled) { background: var(--bg); color: var(--headings); opacity: 0.85; }
@@ -169,17 +171,17 @@ a.chip:hover, button.chip:hover { background: var(--chip-hover, var(--bg-hover))
 .signup { height: 688px; display: flex; gap: 0; }
 .signup-art { width: 694px; flex: none; border-radius: 24px; overflow: hidden; padding: 72px 38px 56px; display: flex; flex-direction: column; justify-content: space-between;
   background: linear-gradient(#0000004d, #0000004d), url(/octopus.jpg) center / cover no-repeat; }
-.signup-title { animation: fade 0.5s ease-out; font-family: var(--font-serif), serif; font-size: 72px; line-height: 0.9; letter-spacing: -1.4px; color: var(--bg); text-align: center; }
+.signup-title { font-family: var(--font-serif), serif; font-size: 72px; line-height: 0.9; letter-spacing: -1.4px; color: var(--bg); text-align: center; }
 .signup-art .promo-chips { justify-content: center; }
 .signup-form { flex: 1; min-width: 0; padding: 0 40px; display: flex; flex-direction: column; gap: 32px; align-items: center; justify-content: center; }
 .signup-form > * { width: 460px; max-width: 100%; }
-.signup-form .heading { gap: 12px; align-self: center; }
-.field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 17.5px; color: var(--body); }
-.field i { font-style: normal; color: var(--everyday); margin-left: 2px; }
-.field input { height: 43.5px; padding: 13px; border: 0; border-bottom: 1px solid var(--hover-stroke); background: none; outline: none; font-size: 16px; color: var(--headings); }
-.field input:focus { border-bottom-color: var(--headings); }
-.signup-actions { display: flex; flex-direction: column; gap: 10px; align-items: center; }
-.signup-actions .btn:not(.btn-tertiary) { width: 100%; }
+.signup-h { font-size: 42px; line-height: 52.5px; font-weight: 600; letter-spacing: -0.8px; text-align: center; }
+.signup-name { border: 0; border-bottom: 1px solid #36141533; background: none; outline: none; padding: 10px 0; text-align: center;
+  font-family: var(--font-serif), serif; font-size: 76px; line-height: 0.9; letter-spacing: -1.4px; color: var(--headings); }
+.signup-name::placeholder { color: #36141533; }
+.signup-name:focus { border-bottom-color: var(--headings); }
+.signup-form .btn { width: auto; }
+.signup-form .btn:disabled { opacity: 0.2; }
 
 /* Onboarding steps + Feed placeholder (Figma: 688px main, 118px side columns, dots) */
 .onboarding { height: 688px; padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
@@ -187,6 +189,7 @@ a.chip:hover, button.chip:hover { background: var(--chip-hover, var(--bg-hover))
 .onboarding-main { height: 100%; padding: 0 40px; display: flex; flex-direction: column; gap: 32px; align-items: center; justify-content: center; text-align: center; }
 .onboarding-main .heading { width: 800px; max-width: 100%; }
 .onboarding-main .chips { width: 800px; max-width: 100%; }
+.topic-chips { width: 800px; max-width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; } /* "A little bit of all!" on its own line above the topics */
 .onboarding .skip { margin: 0 0 12px; white-space: nowrap; }
 .dots { display: flex; margin: -8px 0; } /* 8px padding per dot: 24px tap area, 16px visual gap */
 .onboarding-actions { display: flex; gap: 16px; }
@@ -208,7 +211,7 @@ a.chip:hover, button.chip:hover { background: var(--chip-hover, var(--bg-hover))
 .profile-group h2 { font-size: 22px; line-height: 26px; font-weight: 600; }
 .profile-group .chips { margin-top: 12px; }
 /* Topic chips (onboarding, profile, Explore filters): 15px text. */
-.onboarding-main .chips .chip, .profile .chips .chip, .explore-chips .chip { font-size: 15px; padding: 10px 14px; }
+.onboarding-main .chip, .profile .chips .chip, .explore-chips .chip { font-size: 15px; padding: 10px 14px; }
 
 /* Home: green band with the heading left and 3 cards right (Figma "main" 72/92, radius 40) */
 .band { background: var(--mind); transition: background-color 0.3s; /* fades to the active card's category colour (app/page.tsx) */ border-radius: 40px; padding: 72px 62px 92px; display: flex; gap: 72px; align-items: flex-start; }
@@ -246,7 +249,12 @@ a.chip:hover, button.chip:hover { background: var(--chip-hover, var(--bg-hover))
 .more-turn { display: flex; flex-direction: column; gap: 10px; }
 .more-a { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; padding: 12px 0; }
 .more-a h2 { font-size: 18px; font-weight: 600; color: var(--headings); }
-.more-a p { font-size: 16px; line-height: 1.6; color: var(--body); }
+.more-a p, .more-a li { font-size: 16px; line-height: 1.6; color: var(--body); }
+.more-text { display: flex; flex-direction: column; gap: 10px; }
+.more-text ul { padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.more-option { display: flex; gap: 6px; padding: 0 2px; font-size: 16px; line-height: 1.6; color: var(--body); text-align: left; }
+.more-option .arrow { font-size: 14px; }
+.more-option:hover:not(:disabled) { color: var(--headings); }
 .more-q { align-self: flex-end; max-width: 560px; padding: 10px 14px; border-radius: 12px 12px 2px 12px; background: var(--bubble, var(--history)); font-size: 16px; line-height: 1.6; color: var(--body); }
 .more-badge { display: flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 6px; font-size: 12px; color: var(--headings); }
 .more-thumbs { display: flex; align-items: center; }
@@ -308,7 +316,7 @@ body:has(.fact-modal[open]) { overflow: hidden; }
 /* Mouse trail (app/Trail.tsx), coloured with the category colours */
 .trail { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 1000; }
 
-/* First-visit tour */
+/* First-time tips (app/Tip.tsx) */
 .tour { position: fixed; inset: 0; z-index: 100; }
 .tour-dim { position: fixed; inset: 0; background: rgba(54, 20, 21, 0.2); backdrop-filter: blur(4px); }
 .tour-tip { position: fixed; width: 320px; background: var(--bg); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 8px 32px rgba(54, 20, 21, 0.25); }
@@ -316,6 +324,12 @@ body:has(.fact-modal[open]) { overflow: hidden; }
 .tour-tip p { font-size: 14px; color: var(--body); }
 .tour-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
 .btn-sm { height: 36px; }
+
+/* "Something new in Saved facts": after the first save, until you open Saved (Figma: dot on the avatar and the menu item). */
+.new-dot { width: 12px; height: 12px; border-radius: 50%; background: #ef8d80; border: 1px solid #c4766c; flex: none; }
+.avatar { position: relative; }
+.avatar .new-dot { position: absolute; top: -5px; right: -5px; }
+
 
 /* Loading placeholders while Gemini writes */
 /* Loader (app/Loader.tsx): the logo's "C" drawn as a line, 72px, with a fixed 3px stroke (as thick as the 36px logo),
@@ -370,7 +384,7 @@ body:has(.fact-modal[open]) { overflow: hidden; }
   .footer small { text-align: center; }
 
   .promo { height: auto; flex-direction: column; align-items: stretch; gap: 24px; padding: 48px 16px; }
-  .promo-copy { padding: 32px 0 20px; gap: 32px; }
+  .promo-copy { height: auto; justify-content: flex-start; padding: 32px 0 20px; gap: 32px; }
   .promo-actions.desktop { display: none; }
   .promo-actions.mobile { display: flex; justify-content: center; }
   .promo-title { font-size: 56px; }
@@ -380,22 +394,28 @@ body:has(.fact-modal[open]) { overflow: hidden; }
   .promo-chips { position: relative; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
   .promo-chips .chip { flex: none; }
   .promo-chips::after { content: ""; flex: none; width: calc(100% - 120px); } /* room so the last chips can reach the first spot too */
-  .promo-chat { flex: none; height: 163px; overflow: hidden; justify-content: flex-end; }
-  .promo-chat span { font-size: 14px; }
-  .promo-chat li { padding-left: 0; }
-  .promo-chat li.wait { display: none; } /* so the newest bubble sits at the bottom from the first one */
+  .promo-chat { display: none; } /* Figma mobile: categories only, no sample chat */
+  .promo { height: 557px; justify-content: space-between; }
+  .promo-head { gap: 32px; }
+  .promo-sub { display: block; font-size: 16px; line-height: 20px; color: var(--bg); text-align: center; }
 
-  .signup { height: auto; flex-direction: column; gap: 24px; }
-  .signup-art { width: auto; height: 250px; padding: 32px 20px 40px; gap: 24px; justify-content: space-between; } /* Figma: fixed 250px, chips stay 40px from the bottom whatever the title length */
-  .signup-title { font-size: 44px; }
-  .signup-art .promo-chips { justify-content: flex-start; margin: 0 -20px; padding: 0 20px; }
-  .signup-form { padding: 12px 16px 0; }
+  /* Figma mobile: no slider, just the form on the Nature colour. */
+  body:has(.signup) { background: var(--nature) !important; }
+  .signup { height: 585px; }
+  .signup-art { display: none; }
+  .signup-form { padding: 0; }
+  .signup-h { font-size: 30px; line-height: 36px; }
+  .signup-name { font-size: 56px; padding: 6px 0; }
 
-  .onboarding { height: auto; min-height: calc(100dvh - 160px); padding: 32px 16px; gap: 12px; } /* Figma: content + dots centred together */
-  .onboarding-row { flex: none; display: flex; flex-direction: column; align-items: center; gap: 56px; }
+  /* Figma: 585px area, content centred; Skip and dots fixed at the same spot on every step. */
+  .onboarding { position: relative; height: 585px; padding: 24px 16px; }
+  .onboarding-row { display: flex; flex-direction: column; align-items: center; justify-content: center; }
   .onboarding-row > span { display: none; }
-  .onboarding-main { width: 100%; padding: 0; }
-  .onboarding .skip { margin: 0; }
+  .onboarding-main { width: 100%; height: auto; padding: 0; }
+  .onboarding .skip, .onboarding .dots { position: absolute; left: 50%; transform: translateX(-50%); }
+  .onboarding .skip { top: 501px; height: 32px; margin: 0; }
+  .onboarding .dots { top: 543px; margin: -8px 0; }
+  .onboarding-main .chip { font-size: 12px; padding: 8px 12px; } /* Figma mobile chip size, so every step fits above Skip */
 
   .band { flex-direction: column; gap: 24px; padding: 48px 16px; }
   .band-intro { position: static; padding: 0; align-self: stretch; }
@@ -438,4 +458,3 @@ body:has(.fact-modal[open]) { overflow: hidden; }
   .ask-main .composer { border: 1px solid var(--history); border-radius: 12px; }
 }
 @keyframes fade { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .signup-title { animation: none; } }

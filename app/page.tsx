@@ -7,7 +7,6 @@ import { Photo } from "./Photo";
 import Loader from "./Loader";
 import { type Saved, category, chipStyle, getSaved, getTaste, useUser } from "@/lib/user";
 import Composer from "./Composer";
-import Tour from "./Tour";
 
 const ask = (q: string) => `/ask?q=${encodeURIComponent(q)}`;
 
@@ -50,8 +49,8 @@ export default function Home() {
     <>
       <section className="hero">
         {heading}
-        <Composer tall data-tour="composer" onAsk={(q) => router.push(ask(q))} />
-        <div className="suggest" data-tour="suggestions">
+        <Composer tall onAsk={(q) => router.push(ask(q))} />
+        <div className="suggest">
           <p className="small">Here are some suggestions:</p>
           <div className="chips">
             {feed
@@ -70,7 +69,7 @@ export default function Home() {
             <p className="sub">A minute each. Tap one to dig deeper.</p>
           </div>
         </div>
-        <div className="band-facts" data-tour="facts" aria-busy={!feed}>
+        <div className="band-facts" aria-busy={!feed}>
           {!feed ? <Loader className="loader-page" /> : feed.facts.map((f) => {
             const c = category(f.category);
             return (
@@ -99,7 +98,7 @@ export default function Home() {
           </div>
         </section>
       ) : (
-        <section className="section back" data-tour="topics">
+        <section className="section back">
           <div className="back-head">
             <div className="heading left">
               <h2 className="h1">Pick up where you left off</h2>
@@ -121,7 +120,6 @@ export default function Home() {
         </section>
       )}
 
-      <Tour />
     </>
   );
 }

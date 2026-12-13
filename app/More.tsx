@@ -48,7 +48,7 @@ export default function More({ f, eager, asked: showQ, onFirst }: {
     if (cat && !asked.current) { asked.current = true; rate(cat, NUDGE.ask); }
     setTurns((t) => [...t, { q }]);
     // The chat so far (answered turns only); the first turn's question is the fact itself.
-    const history = turns.flatMap((t) => (t.a ? [{ q: t.q ?? f.text, a: t.a.text }] : [])).slice(-10);
+    const history = turns.flatMap((t) => (t.a ? [{ q: t.q ?? f.text, a: t.a.text || [t.a.title, ...(t.a.options ?? [])].join("\n") }] : [])).slice(-10);
     answer(turns.length, q, history);
   }
 
@@ -62,7 +62,7 @@ export default function More({ f, eager, asked: showQ, onFirst }: {
           {t.q && <p className="more-q">{t.q}</p>}
           {t.error ? <p className="small" role="alert">{t.error}</p>
             : t.a ? (
-              <div className="more-a"><Typed a={t.a} /></div>
+              <div className="more-a"><Typed a={t.a} pick={busy ? undefined : send} /></div>
             ) : <p className="more-wait">Looking into it…</p> /* the C loader is for pages only, not inside the chat */}
         </div>
       ))}
@@ -91,9 +91,22 @@ function Sources({ a }: { a: Answer }) {
   );
 }
 
+// Paragraphs and "- " bullet lines (the answer's only formatting); consecutive bullets make one list.
+function Blocks({ text }: { text: string }) {
+  const out: React.ReactNode[] = [];
+  let list: string[] = [];
+  const flush = () => { if (list.length) out.push(<ul key={out.length}>{list.map((l, i) => <li key={i}>{l}</li>)}</ul>); list = []; };
+  for (const line of text.split("\n").map((l) => l.trim()).filter(Boolean)) {
+    if (/^[-•*] /.test(line)) list.push(line.slice(2));
+    else { flush(); out.push(<p key={out.length}>{line}</p>); }
+  }
+  flush();
+  return <div className="more-text" aria-hidden>{out}</div>;
+}
+
 // Answers appear as if typed: title first, then the text; sources once it's done.
 // Screen readers get the whole answer at once (the typing is aria-hidden).
-function Typed({ a }: { a: Answer }) {
+function Typed({ a, pick }: { a: Answer; pick?: (q: string) => void }) {
   const title = a.title ?? "", all = title.length + a.text.length;
   const [n, setN] = useState(() => (matchMedia("(prefers-reduced-motion: reduce)").matches ? all : 0));
   useEffect(() => {
@@ -105,8 +118,11 @@ function Typed({ a }: { a: Answer }) {
     <>
       <span className="sr-only">{title} {a.text}</span>
       {title && <h2 aria-hidden>{title.slice(0, n)}</h2>}
-      <p aria-hidden>{a.text.slice(0, Math.max(0, n - title.length))}</p>
-      {n >= all && <Sources a={a} />}
+      <Blocks text={a.text.slice(0, Math.max(0, n - title.length))} />
+      {n >= all && (a.options
+        // Vague question: pick what you meant (Figma "Ask" mobile: → options under the title).
+        ? a.options.map((o) => <button key={o} className="more-option" disabled={!pick} onClick={() => pick?.(o)}><span className="arrow" aria-hidden>→</span>{o}</button>)
+        : <Sources a={a} />)}
     </>
   );
 }

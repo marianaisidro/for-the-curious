@@ -25,7 +25,7 @@ Uma app que entrega curiosidade em doses pequenas e escolhidas para ti:
 | Página | O que faz |
 | --- | --- |
 | **Landing** | Apresenta a app com conversas de exemplo que se escrevem sozinhas, sobre um vídeo de fundo. |
-| **Sign up + onboarding** | Pede o nome e faz três perguntas rápidas: temas de interesse, estilo de leitura e quando lês. Na primeira visita há uma tour guiada. |
+| **Sign up + onboarding** | Pede o nome e faz três perguntas rápidas: temas de interesse, estilo de leitura e quando lês. |
 | **Home** | "Picked for you today": factos escolhidos para os teus interesses, sugestões de perguntas e uma caixa para perguntares o que quiseres. |
 | **Explore** | Grelha de factos com filtros por categoria. No telemóvel, deslizas para a direita para guardar e para a esquerda para passar. |
 | **Ask** | Resposta curta a qualquer pergunta, com título e categoria, e conversa de seguimento ("How does that work?"). |

@@ -1,6 +1,6 @@
 import { CATEGORIES, type CategoryId } from "@/lib/categories";
 import { FALLBACK } from "@/lib/content";
-import { AI_OFF, errorResponse, gemini } from "@/lib/gemini";
+import { AI_OFF, errorResponse, gemini, styleOf } from "@/lib/gemini";
 
 const IDS = CATEGORIES.map((c) => c.id) as CategoryId[];
 const label = (id: CategoryId) => CATEGORIES.find((c) => c.id === id)!.label;
@@ -60,8 +60,12 @@ export async function POST(req: Request) {
     : { facts: draw(3, weight), topics: draw(4, weight), suggestions: draw(3, weight) };
 
   const list = (cats: CategoryId[]) => (cats.length ? `, one per category in this order: ${cats.map(label).join("; ")}` : " (return an empty array)");
-  const prompt = `Create:
-facts: ${plan.facts.length} one-sentence fun facts (max 110 characters each, "minutes" = 1 to 3 to read more, "photo" = 1 to 3 plain English words to find a stock photo of what the fact is about)${list(plan.facts)}.
+  // How the user likes their facts (onboarding): quick = shorter and simpler, deep = a precise detail in each.
+  const s = styleOf(body.style);
+  const tone = s === "quick" ? "Keep every text short and easy to read, in everyday words." : s === "deep" ? "Give each fact a precise, specific detail (a number, a name, a date) when one is well established." : "";
+  const prompt = `${tone}
+Create:
+facts: ${plan.facts.length} one-sentence fun facts (max ${s === "quick" ? 80 : 110} characters each, "minutes" = 1 to 3 to read more, "photo" = 1 to 3 plain English words to find a stock photo of what the fact is about)${list(plan.facts)}.
 topics: ${plan.topics.length} short, intriguing topic titles to explore (max 45 characters, not a question)${list(plan.topics)}.
 suggestions: ${plan.suggestions.length} curious questions someone might ask (max 60 characters)${list(plan.suggestions)}.
 Already shown (do not repeat):
