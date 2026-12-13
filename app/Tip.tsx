@@ -56,6 +56,13 @@ export default function Tip({ id, steps }: { id: string; steps: Step[] }) {
   }, [el, color]);
 
   const finish = () => { localStorage.setItem(key, "1"); setStep(-1); setEl(undefined); };
+  // A click or tap anywhere outside the pop-up closes it for good.
+  useEffect(() => {
+    if (!el) return;
+    const out = (e: Event) => { if (!(e.target as HTMLElement).closest(".tour-tip")) { localStorage.setItem(key, "1"); setStep(-1); setEl(undefined); } };
+    addEventListener("pointerdown", out);
+    return () => removeEventListener("pointerdown", out);
+  }, [el, key]);
   if (step < 0 || !rect) return null;
 
   const pad = 8;
