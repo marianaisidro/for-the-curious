@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Photo } from "../Photo";
-import { type Saved, category, chipStyle, getSaved, revote, useUser } from "@/lib/user";
+import { type Saved, cap, category, chipStyle, getSaved, revote, useUser } from "@/lib/user";
 import PinMenu from "@/app/PinMenu";
 import { HeartIcon } from "@/app/icons";
 
@@ -54,7 +54,7 @@ export default function SavedFacts() {
                 <div className="card-head">
                   <div className="card-stack">
                     <span className="chip tag">{category(s.category).label}</span>
-                    <Link className="card-title card-link" href={`/ask?q=${encodeURIComponent(s.text)}`}>{s.title ?? s.text}</Link>
+                    <Link className="card-title card-link" href={`/ask?q=${encodeURIComponent(s.text)}`}>{cap(s.title ?? s.text)}</Link>
                   </div>
                   <PinMenu items={[{ label: "Remove", icon: <HeartIcon />, on: () => { revote(s, 1, 1); setSaved(getSaved()); } }]} />
                 </div>

@@ -2,7 +2,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { type Answer } from "@/lib/content";
-import { isSaved, revote, useUser } from "@/lib/user";
+import { cap, isSaved, revote, useUser } from "@/lib/user";
 import Composer from "@/app/Composer";
 import More from "@/app/More";
 import Vote from "@/app/Vote";
@@ -40,8 +40,8 @@ function Chat({ q }: { q: string }) {
   const [first, setFirst] = useState<Answer>();
   const [vote, setVote] = useState<1 | -1 | undefined>(() => (isSaved(q) ? 1 : undefined));
   const cat = first?.category;
-  const pick = (v: 1 | -1) => cat && setVote(revote({ text: q, category: cat, title: first?.topic }, vote, v));
-  const title = first?.topic ?? q;
+  const title = cap(first?.topic ?? q);
+  const pick = (v: 1 | -1) => cat && setVote(revote({ text: q, category: cat, title }, vote, v));
   return (
     <section className="ask-chat">
       <title>{`${title} · For the Curious`}</title>

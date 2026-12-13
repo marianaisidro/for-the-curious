@@ -322,9 +322,7 @@ body:has(.fact-modal[open]) { overflow: hidden; }
 .trail { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 1000; }
 
 /* First-time tips (app/Tip.tsx) */
-.tour { position: fixed; inset: 0; z-index: 100; }
-.tour-dim { position: fixed; inset: 0; background: rgba(54, 20, 21, 0.2); backdrop-filter: blur(4px); }
-.tour-tip { position: fixed; width: 320px; background: var(--bg); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--pop-shadow); }
+.tour-tip { position: fixed; z-index: 100; width: 320px; background: var(--bg); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--pop-shadow); }
 .tour-tip strong { font-size: 18px; }
 .tour-tip p { font-size: 14px; color: var(--body); }
 .tour-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }

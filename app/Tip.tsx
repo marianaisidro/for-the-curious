@@ -1,13 +1,11 @@
 "use client";
 import { useEffect, useLayoutEffect, useState } from "react";
+import { CATEGORIES } from "@/lib/categories";
 
 // A tip, or a few in a row, the first time someone reaches a feature (chat, Explore).
 // Each step points at the first visible element matching `target` (a CSS selector), waiting until it shows up.
 type Step = { target: string; title: string; text: string };
 
-// SVG path for a rounded rectangle, used as the spotlight hole.
-const hole = (x: number, y: number, w: number, h: number, r: number) =>
-  `M${x + r} ${y}H${x + w - r}A${r} ${r} 0 0 1 ${x + w} ${y + r}V${y + h - r}A${r} ${r} 0 0 1 ${x + w - r} ${y + h}H${x + r}A${r} ${r} 0 0 1 ${x} ${y + h - r}V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`;
 const find = (sel: string) => [...document.querySelectorAll<HTMLElement>(sel)].find((el) => el.getClientRects().length);
 
 export default function Tip({ id, steps }: { id: string; steps: Step[] }) {
@@ -15,6 +13,7 @@ export default function Tip({ id, steps }: { id: string; steps: Step[] }) {
   const [step, setStep] = useState(-1);
   const [el, setEl] = useState<HTMLElement>();
   const [rect, setRect] = useState<DOMRect | null>(null);
+  const [color, setColor] = useState<string>(CATEGORIES[0].color);
 
   useEffect(() => { if (!localStorage.getItem(key)) setStep(0); }, [key]);
 
@@ -22,6 +21,8 @@ export default function Tip({ id, steps }: { id: string; steps: Step[] }) {
   useEffect(() => {
     if (step < 0) return;
     setEl(undefined); setRect(null);
+    // Each pop-up takes a random category colour, never the same as the one before.
+    setColor((prev) => { const rest = CATEGORIES.filter((c) => c.color !== prev); return rest[Math.floor(Math.random() * rest.length)].color; });
     const look = () => { const found = find(steps[step].target); if (found) { setEl(found); return true; } };
     if (look()) return;
     const t = setInterval(() => look() && clearInterval(t), 400);
@@ -51,10 +52,8 @@ export default function Tip({ id, steps }: { id: string; steps: Step[] }) {
 
   return (
     <div className="tour" onKeyDown={(e) => e.key === "Escape" && finish()}>
-      {/* Blurred dim with a rounded hole cut out over the target (Figma: #361415 20%, background blur 8). */}
-      <div className="tour-dim" style={{ clipPath: `path(evenodd, "M0 0H${innerWidth}V${innerHeight}H0Z ${hole(rect.left - pad, rect.top - pad, rect.width + pad * 2, rect.height + pad * 2, 16)}")` }} />
       <div role="dialog" aria-labelledby="tour-title" className="tour-tip"
-        style={below ? { top: rect.bottom + pad + 12, left } : above ? { bottom: innerHeight - rect.top + pad + 12, left } : { bottom: 16, left }}>
+        style={{ background: color, ...(below ? { top: rect.bottom + pad + 12, left } : above ? { bottom: innerHeight - rect.top + pad + 12, left } : { bottom: 16, left }) }}>
         {steps.length > 1 && <span className="small">{step + 1} of {steps.length}</span>}
         <strong id="tour-title">{steps[step].title}</strong>
         <p>{steps[step].text}</p>

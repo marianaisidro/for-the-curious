@@ -97,3 +97,6 @@ export const useMedia = (q: string) => useSyncExternalStore(
   () => matchMedia(q).matches,
   () => false,
 );
+
+// Titles always start with a capital letter (the AI topic or the typed question may not).
+export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
