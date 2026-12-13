@@ -58,7 +58,7 @@ export default function SavedFacts() {
                   </div>
                   <PinMenu items={[{ label: "Remove", icon: <HeartIcon />, on: () => { revote(s, 1, 1); setSaved(getSaved()); } }]} />
                 </div>
-                <Photo className="card-art" q={s.text} img style={{ height: (Math.floor(i / cols) + c) % 2 ? 140 : 259 }} />
+                <Photo className="card-art" q={s.photo ?? s.title ?? s.text} img style={{ height: (Math.floor(i / cols) + c) % 2 ? 140 : 259 }} />
               </article>
             ))}
           </div>

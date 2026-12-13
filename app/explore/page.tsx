@@ -99,7 +99,7 @@ function Grid({ facts, cats }: { facts: Fact[]; cats: CategoryId[] }) {
 
   const voteOf = (i: number) => vote[i] ?? (isSaved(facts[i].text) ? 1 : undefined); // saved earlier = already Saved
   function choose(i: number, v: 1 | -1) {
-    const next = revote({ text: facts[i].text, category: facts[i].category }, voteOf(i), v);
+    const next = revote({ text: facts[i].text, category: facts[i].category, photo: facts[i].photo }, voteOf(i), v);
     setVote((s) => { const n = { ...s }; if (next) n[i] = next; else delete n[i]; return n; });
   }
 
@@ -188,7 +188,7 @@ function Stack({ facts, needMore, error }: { facts: Fact[]; needMore: () => void
   function fling(dir: 1 | -1) {
     if (!top || leaving) return;
     setLeaving(dir);
-    setTimeout(() => { if (dir === -1) rate(top.category, NUDGE.pass); else if (!isSaved(top.text)) revote({ text: top.text, category: top.category }, undefined, 1); setPos((p) => p + 1); setDx(0); setLeaving(0); scrollTo({ top: 0 }); }, 250);
+    setTimeout(() => { if (dir === -1) rate(top.category, NUDGE.pass); else if (!isSaved(top.text)) revote({ text: top.text, category: top.category, photo: top.photo }, undefined, 1); setPos((p) => p + 1); setDx(0); setLeaving(0); scrollTo({ top: 0 }); }, 250);
   }
 
   if (!top) return error ? <ErrorState error={error} retry={needMore} /> : <Loader className="loader-page" />;
@@ -214,7 +214,7 @@ function Stack({ facts, needMore, error }: { facts: Fact[]; needMore: () => void
         <Card f={top}
           menu={<PinMenu items={[
             isSaved(top.text) // already saved: Discard unsaves it and the card stays
-              ? { label: "Discard", icon: <HeartIcon />, checked: true, on: () => { revote({ text: top.text, category: top.category }, 1, 1); rerender((n) => n + 1); } }
+              ? { label: "Discard", icon: <HeartIcon />, checked: true, on: () => { revote({ text: top.text, category: top.category, photo: top.photo }, 1, 1); rerender((n) => n + 1); } }
               : { label: "Save", icon: <HeartIcon />, on: () => fling(1) },
             { label: "Not for me", on: () => fling(-1) },
           ]} />}

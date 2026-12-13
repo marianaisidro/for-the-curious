@@ -45,7 +45,7 @@ export function rate(id: CategoryId, delta: number) {
   tasteStore().setItem(TASTE_KEY, JSON.stringify(t));
 }
 // Saved facts and questions, listed on the profile. Same storage rules as taste.
-export type Saved = { text: string; category: CategoryId; title?: string };
+export type Saved = { text: string; category: CategoryId; title?: string; photo?: string }; // photo = Unsplash search
 const SAVED_KEY = "ftc-saved";
 export const getSaved = (): Saved[] => JSON.parse(tasteStore().getItem(SAVED_KEY) ?? "[]");
 export const isSaved = (text: string) => getSaved().some((s) => s.text === text);

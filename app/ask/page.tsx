@@ -41,7 +41,7 @@ function Chat({ q }: { q: string }) {
   const [vote, setVote] = useState<1 | -1 | undefined>(() => (isSaved(q) ? 1 : undefined));
   const cat = first?.category;
   const title = cap(first?.topic ?? q);
-  const pick = (v: 1 | -1) => cat && setVote(revote({ text: q, category: cat, title }, vote, v));
+  const pick = (v: 1 | -1) => cat && setVote(revote({ text: q, category: cat, title, photo: first?.photo ?? first?.topic }, vote, v));
   return (
     <section className="ask-chat">
       <title>{`${title} · For the Curious`}</title>

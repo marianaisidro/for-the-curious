@@ -97,7 +97,7 @@ export function nextBatch(interests: CategoryId[], taste: object): Promise<Feed>
 }
 export const lastBatch = (): Feed | null => JSON.parse(localStorage.getItem(batchKey()) ?? "null");
 
-export type Answer = { category?: CategoryId; topic?: string; title?: string; text: string; options?: string[]; sources: { title: string; url: string }[] };
+export type Answer = { category?: CategoryId; topic?: string; photo?: string; title?: string; text: string; options?: string[]; sources: { title: string; url: string }[] };
 
 // Earlier questions and answers of the same chat, so a follow-up is answered in context.
 export type Turn = { q: string; a: string };

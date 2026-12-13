@@ -8,11 +8,12 @@ Answer in English, in plain text. No markdown, except bullet points: lines that 
 Open with the most surprising or interesting point.
 Be accurate. Never invent facts, names, numbers or sources. If something is uncertain or debated, say so.
 Start with a line "Category: <one of ${IDS.join(", ")}>" for the closest topic,
-then a line "Topic: <2 to 6 words naming what the question is about>".
+then a line "Topic: <2 to 6 words naming what the question is about>",
+then a line "Photo: <1 to 3 plain English words to find a stock photo of what the question is about>".
 If a short title helps, put it alone on the next line as "Title: <up to 6 words>", then the answer.
 In a follow-up, answer the latest question itself, directly. Earlier messages are only context: do not repeat or retell them.
 If the question is too vague to answer well (a single word or a broad subject, like "beer"), do not answer it.
-Instead, after the Category line and a Topic line with just the subject (for example "Topic: Beer"), write "Title: A lot to know about <subject>, what would you like to know more?"
+Instead, after the Category line, a Topic line with just the subject (for example "Topic: Beer") and a Photo line, write "Title: A lot to know about <subject>, what would you like to know more?"
 and then 4 lines, each starting with "- ", with short, different questions the person might mean. Nothing else.
 Privacy: never share, guess or discuss personal information about the people who made this app or about any private person
 (names, contact details, location, work, life). If asked, say kindly that you can't share that and offer to answer a curious question instead.`;
@@ -37,6 +38,7 @@ export async function POST(req: Request) {
   if (AI_OFF) return Response.json({
     category: "nature", // placeholder, so the ••• menu can be tried in design mode
     topic: "A placeholder topic",
+    photo: "octopus",
     ...(!q.trim().includes(" ") // one word = vague: show the refine options (placeholder questions)
       ? { title: `A lot to know about ${q.trim().toLowerCase()}, what would you like to know more?`, text: "",
           options: [`What are all types of ${q.trim().toLowerCase()}?`, `How was ${q.trim().toLowerCase()} first invented?`, `All about ${q.trim().toLowerCase()}`] }
@@ -54,18 +56,20 @@ export async function POST(req: Request) {
       ...(process.env.GEMINI_SEARCH === "1" && { tools: [{ google_search: {} }] }),
     });
     if (!text) return Response.json({ error: "No answer this time. Try rephrasing." }, { status: 502 });
-    // "Category: …", "Topic: …" and optional "Title: …" lines first (see SYSTEM). An unknown category is dropped.
+    // "Category: …", "Topic: …", "Photo: …" and optional "Title: …" lines first (see SYSTEM). An unknown category is dropped.
     const c = text.match(/^\s*Category:\s*(\w+)\s*\n+/);
     let rest = c ? text.slice(c[0].length) : text;
     const t = rest.match(/^\s*Topic:\s*(.+)\n+/);
     if (t) rest = rest.slice(t[0].length);
+    const ph = rest.match(/^\s*Photo:\s*(.+)\n+/);
+    if (ph) rest = rest.slice(ph[0].length);
     const m = rest.match(/^\s*Title:\s*(.+)\n+/);
     const category = IDS.includes(c?.[1].toLowerCase() ?? "") ? c![1].toLowerCase() : undefined;
     const body = m ? rest.slice(m[0].length) : rest;
     // Vague question: the body is only "- " lines, the questions to pick from (see SYSTEM).
     const lines = body.split("\n").map((l) => l.trim()).filter(Boolean);
     const options = lines.length && lines.every((l) => l.startsWith("- ")) ? lines.map((l) => l.slice(2).trim()).slice(0, 4) : undefined;
-    return Response.json({ category, topic: t?.[1].trim(), title: m?.[1].trim(), text: options ? "" : body, options, sources });
+    return Response.json({ category, topic: t?.[1].trim(), photo: ph?.[1].trim(), title: m?.[1].trim(), text: options ? "" : body, options, sources });
   } catch (e) {
     return errorResponse(e);
   }
