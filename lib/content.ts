@@ -54,13 +54,22 @@ async function fetchFeed(body: object): Promise<Feed> {
 }
 
 // Homepage. One request at a time (React runs effects twice in dev); falls back to sample content on any error.
+// The AI feed is kept in memory: going back to Home reuses it, a page refresh or 10 minutes get a new one.
+// Kept per set of interests, so a profile change (or another account) gets its own feed.
+export const HOME_FRESH = 10 * 60 * 1000;
+let kept: { feed: Feed; at: number; for: string } | null = null;
 let pending: Promise<Feed> | null = null;
 export function discover(interests: CategoryId[], taste: object): Promise<Feed> {
-  pending ??= fetchFeed({ interests, taste }).catch(() => FALLBACK).finally(() => { pending = null; });
+  const forKey = JSON.stringify(interests);
+  if (kept && kept.for === forKey && Date.now() - kept.at < HOME_FRESH) return Promise.resolve(kept.feed);
+  const at = Date.now(); // counted from the request, so the 10-minute timer on Home always finds it stale
+  pending ??= fetchFeed({ interests, taste })
+    .then((f) => { kept = { feed: f, at, for: forKey }; return f; })
+    .catch(() => FALLBACK).finally(() => { pending = null; });
   return pending;
 }
 
-// Explore: the next batch of 12 facts. Throws so the page can offer a retry.
+// Explore: the next batch of 6 facts. Throws so the page can offer a retry.
 export const nextBatch = (interests: CategoryId[], taste: object) => fetchFeed({ kind: "feed", interests, taste });
 
 export type Answer = { category?: CategoryId; topic?: string; title?: string; text: string; sources: { title: string; url: string }[] };

@@ -7,7 +7,7 @@ type Pic = { url: string; name: string; profile: string; unsplash: string } | nu
 // Same search = one request per visit.
 const cache = new Map<string, Promise<Pic>>();
 const find = (q: string) => {
-  if (!cache.has(q)) cache.set(q, fetch(`/api/photo?q=${encodeURIComponent(q)}`).then((r) => r.json()).catch(() => null));
+  if (!cache.has(q)) cache.set(q, fetch(`/api/photo/${encodeURIComponent(q.toLowerCase())}`).then((r) => r.json()).catch(() => null));
   return cache.get(q)!;
 };
 

@@ -2,8 +2,11 @@
 // No key, no match or an Unsplash error = null, and the card keeps the placeholder art.
 const UTM = "?utm_source=for_the_curious&utm_medium=referral"; // Unsplash asks for these on credit links
 
-export async function GET(req: Request) {
-  const q = new URL(req.url).searchParams.get("q")?.trim().slice(0, 100);
+// The search is in the path (/api/photo/octopus), not ?q=: Netlify's CDN cache ignores the query string.
+export async function GET(_req: Request, { params }: { params: Promise<{ q: string }> }) {
+  let q = (await params).q;
+  try { q = decodeURIComponent(q); } catch {} // in case it arrives still encoded
+  q = q.trim().slice(0, 100);
   const key = process.env.UNSPLASH_ACCESS_KEY;
   if (!q || !key) return Response.json(null);
   const res = await fetch(`https://api.unsplash.com/search/photos?per_page=1&content_filter=high&query=${encodeURIComponent(q)}`, {

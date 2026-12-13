@@ -186,7 +186,7 @@ a.chip:hover, button.chip:hover { background: var(--chip-hover, var(--bg-hover))
 .onboarding .skip { margin: 0 0 12px; white-space: nowrap; }
 .dots { display: flex; margin: -8px 0; } /* 8px padding per dot: 24px tap area, 16px visual gap */
 .onboarding-actions { display: flex; gap: 16px; }
-.dots button { width: 8px; height: 8px; padding: 8px; border: 0; border-radius: 2px; background: var(--headings); opacity: 0.3; cursor: pointer; box-sizing: content-box; background-clip: content-box; }
+.dots button { width: 8px; height: 8px; padding: 8px; border: 0; border-radius: 10px; background: var(--headings); opacity: 0.3; cursor: pointer; box-sizing: content-box; background-clip: content-box; } /* 10px - 8px padding = Figma's 2px corners */
 .dots button:hover:not(:disabled) { opacity: 0.6; }
 .dots button[aria-current] { opacity: 1; }
 .dots button:disabled { cursor: default; }
@@ -310,9 +310,16 @@ body:has(.fact-modal[open]) { overflow: hidden; }
 .btn-sm { height: 36px; }
 
 /* Loading placeholders while Gemini writes */
-.skeleton { color: var(--muted) !important; font-weight: 400 !important; font-size: 14px !important; animation: pulse 1.4s ease-in-out infinite; }
-@keyframes pulse { 50% { opacity: 0.4; } }
-@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+/* Loader (app/Loader.tsx): the logo's "C" fills in along its curve, from the top tip round to the bottom, then starts again. */
+@property --fill { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.loader { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+.loader-page { flex: 1; min-height: 40svh; }
+.loader-start { align-items: flex-start; }
+.loader-c { position: relative; width: 36px; height: 36px; background: color-mix(in srgb, var(--headings) 15%, transparent); mask: url(/mark.svg) center / contain no-repeat; }
+.loader-c::after { content: ""; position: absolute; inset: 0; background: conic-gradient(from 60deg, transparent calc(360deg - var(--fill)), var(--headings) 0); animation: c-fill 2.4s infinite; }
+@keyframes c-fill { 0% { --fill: 0deg; animation-timing-function: ease-in-out; } 80%, 100% { --fill: 360deg; } }
+.loader-text { font-size: 16px; line-height: 20px; color: var(--body); }
+@media (prefers-reduced-motion: reduce) { .loader-c::after { animation: none; --fill: 360deg; } }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Explore mobile: swipe stack */
@@ -322,7 +329,6 @@ body:has(.fact-modal[open]) { overflow: hidden; }
 .swipe:active { cursor: grabbing; }
 .swipe .card-art { flex: 1; min-height: 120px; }
 .swipe.behind { position: absolute; top: 0; left: 0; right: 0; z-index: 0; }
-.skeleton-card { background: var(--white); border: 1px solid var(--history); justify-content: center; }
 /* Swipe label (Figma "Item · Like" / "Item · Not for me"): above the moving card, at its middle, 8px in from the side it goes to. */
 .swipe-badge { position: absolute; z-index: 2; top: calc(var(--card-h, 500px) / 2 - 19px); display: flex; gap: 6px; align-items: center; padding: 10px 12px; border-radius: 8px; background: var(--bg); font-size: 14px; color: var(--headings); pointer-events: none; }
 .swipe-badge.like { right: 8px; }
@@ -369,13 +375,13 @@ body:has(.fact-modal[open]) { overflow: hidden; }
   .promo-chat li.wait { display: none; } /* so the newest bubble sits at the bottom from the first one */
 
   .signup { height: auto; flex-direction: column; gap: 24px; }
-  .signup-art { width: auto; height: 294px; padding: 48px 20px; gap: 24px; justify-content: space-between; } /* fixed: chips stay 48px from the bottom whatever the title length */
+  .signup-art { width: auto; height: 250px; padding: 32px 20px 40px; gap: 24px; justify-content: space-between; } /* Figma: fixed 250px, chips stay 40px from the bottom whatever the title length */
   .signup-title { font-size: 44px; }
   .signup-art .promo-chips { justify-content: flex-start; margin: 0 -20px; padding: 0 20px; }
   .signup-form { padding: 12px 16px 0; }
 
-  .onboarding { height: auto; min-height: calc(100dvh - 160px); padding: 32px 16px; gap: 32px; }
-  .onboarding-row { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+  .onboarding { height: auto; min-height: calc(100dvh - 160px); padding: 32px 16px; gap: 12px; } /* Figma: content + dots centred together */
+  .onboarding-row { flex: none; display: flex; flex-direction: column; align-items: center; gap: 56px; }
   .onboarding-row > span { display: none; }
   .onboarding-main { width: 100%; padding: 0; }
   .onboarding .skip { margin: 0; }

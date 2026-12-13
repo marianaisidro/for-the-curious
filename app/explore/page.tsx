@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { type Feed, nextBatch } from "@/lib/content";
 import { Photo } from "../Photo";
+import Loader from "../Loader";
 import { CATEGORIES, type CategoryId, NUDGE, category, chipStyle, getTaste, isSaved, rate, revote, useUser } from "@/lib/user";
 import PinMenu from "@/app/PinMenu";
 import More from "@/app/More";
@@ -65,11 +66,11 @@ export default function Explore() {
           ))}
         </div>
       )}
-      {mobile ? <Stack facts={facts} needMore={load} /> : <Grid facts={facts} cats={cats} />}
+      {error && !facts.length ? null /* the error below replaces the loader */ : mobile ? <Stack facts={facts} needMore={load} /> : <Grid facts={facts} cats={cats} />}
       {error ? (
         <p className="small" role="alert">{error} <button className="link" onClick={load}>Try again</button></p>
       ) : !mobile && facts.length > 0 && (
-        <button className="btn" onClick={load} disabled={loading}>{loading ? "Loading…" : "Load more"}</button>
+        loading ? <Loader text={false} /> : <button className="btn" onClick={load}>Load more</button>
       )}
     </section>
   );
@@ -88,7 +89,7 @@ function Grid({ facts, cats }: { facts: Fact[]; cats: CategoryId[] }) {
     setVote((s) => { const n = { ...s }; if (next) n[i] = next; else delete n[i]; return n; });
   }
 
-  if (!facts.length) return <p className="small skeleton">Finding something new…</p>;
+  if (!facts.length) return <Loader className="loader-page" />;
   // Positions, not fact indexes, decide the column, so hidden facts leave no gaps.
   const shownIdx = facts.map((_, i) => i).filter((i) => vote[i] !== -1 && (!cats.length || cats.includes(facts[i].category)));
   if (!shownIdx.length) return <p className="small">No facts in these categories yet. Try Load more.</p>;
@@ -159,7 +160,7 @@ function Stack({ facts, needMore }: { facts: Fact[]; needMore: () => void }) {
   const unit = useRef<HTMLDivElement>(null);
   // Tap the card = open it: scroll to its conversation (which loads once it is on screen).
   const open = () => unit.current?.querySelector(".more")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  useEffect(() => { if (facts.length - pos < 4) needMore(); }, [pos, facts.length, needMore]);
+  useEffect(() => { if (facts.length - pos < 2) needMore(); }, [pos, facts.length, needMore]);
 
   const top = facts[pos];
   function fling(dir: 1 | -1) {
@@ -168,7 +169,7 @@ function Stack({ facts, needMore }: { facts: Fact[]; needMore: () => void }) {
     setTimeout(() => { if (dir === -1) rate(top.category, NUDGE.pass); else if (!isSaved(top.text)) revote({ text: top.text, category: top.category }, undefined, 1); setPos((p) => p + 1); setDx(0); setLeaving(0); scrollTo({ top: 0 }); }, 250);
   }
 
-  if (!top) return <div className="swipe skeleton-card"><p className="skeleton">Finding something new…</p></div>;
+  if (!top) return <Loader className="loader-page" />;
   const x = leaving ? leaving * 600 : dx;
   const dir = leaving || (dx > 30 ? 1 : dx < -30 ? -1 : 0); // which way the card is going
   return (

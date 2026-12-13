@@ -2,8 +2,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ART, type Feed, discover } from "@/lib/content";
+import { type Feed, HOME_FRESH, discover } from "@/lib/content";
 import { Photo } from "./Photo";
+import Loader from "./Loader";
 import { type Saved, category, chipStyle, getSaved, getTaste, useUser } from "@/lib/user";
 import Composer from "./Composer";
 import Tour from "./Tour";
@@ -16,13 +17,15 @@ export default function Home() {
   const [feed, setFeed] = useState<Feed | null>(null);
   const [saved, setSaved] = useState<Saved[]>([]);
   const [active, setActive] = useState(0); // card crossing the middle of the screen; the band takes its colour
-  // Fresh, AI-generated content on every visit, based on your interests.
+  // AI-generated content based on your interests: new on refresh and every 10 minutes (lib/content.ts).
   useEffect(() => {
     if (!user) return;
     setSaved(getSaved().slice(0, 4)); // newest first
     let live = true;
-    discover(user.interests, getTaste()).then((f) => live && setFeed(f));
-    return () => { live = false; };
+    const get = () => discover(user.interests, getTaste()).then((f) => live && setFeed(f));
+    get();
+    const timer = setInterval(get, HOME_FRESH); // staying on Home also gets a new feed
+    return () => { live = false; clearInterval(timer); };
   }, [user]);
   // The active card is the one on the middle line of the screen, scrolling down or up.
   useEffect(() => {
@@ -55,7 +58,7 @@ export default function Home() {
               ? feed.suggestions.map((s) => (
                 <Link key={s.text} href={ask(s.text)} className="chip" style={chipStyle(category(s.category))}>{s.text}</Link>
               ))
-              : [0, 1, 2].map((i) => <span key={i} className="chip skeleton" aria-hidden>Thinking of a question…</span>)}
+              : <Loader text={false} />}
           </div>
         </div>
       </section>
@@ -68,16 +71,16 @@ export default function Home() {
           </div>
         </div>
         <div className="band-facts" data-tour="facts" aria-busy={!feed}>
-          {(feed?.facts ?? [null, null, null]).map((f, i) => {
-            const c = f ? category(f.category) : null;
+          {!feed ? <Loader className="loader-page" /> : feed.facts.map((f) => {
+            const c = category(f.category);
             return (
-              <article key={f?.text ?? i} className="card">
+              <article key={f.text} className="card">
                 <div className="card-head">
-                  <p className={`card-title${f ? "" : " skeleton"}`}>{f?.text ?? "Finding something new…"}</p>
-                  {c && <span className="chip tag">{c.label}</span>}
+                  <p className="card-title">{f.text}</p>
+                  <span className="chip tag">{c.label}</span>
                 </div>
-                {f ? <Photo className="card-art" q={f.photo ?? f.text} img /> : <img className="card-art" src={ART} alt="" />}
-                {f && <Link className="btn btn-tertiary card-link" href={ask(f.text)}>How does that work? <span className="arrow" aria-hidden>→</span></Link>}
+                <Photo className="card-art" q={f.photo ?? f.text} img />
+                <Link className="btn btn-tertiary card-link" href={ask(f.text)}>How does that work? <span className="arrow" aria-hidden>→</span></Link>
               </article>
             );
           })}

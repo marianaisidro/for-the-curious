@@ -54,9 +54,9 @@ const SAMPLES = [
 
 export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
-  const feed = body.kind === "feed"; // Explore feed: 12 facts. Otherwise: the homepage.
+  const feed = body.kind === "feed"; // Explore feed: 6 facts (fewer Gemini tokens per request). Otherwise: the homepage.
   if (AI_OFF) return Response.json(feed
-    ? { ai: false, facts: IDS.concat(IDS).slice(0, 12).map((category, i) => ({ category, text: SAMPLES[i % SAMPLES.length], minutes: 1 })), topics: [], suggestions: [] }
+    ? { ai: false, facts: IDS.slice(0, 6).map((category, i) => ({ category, text: SAMPLES[i % SAMPLES.length], minutes: 1 })), topics: [], suggestions: [] }
     : FALLBACK);
   const interests = (Array.isArray(body.interests) ? body.interests : []).filter((i: string) => IDS.includes(i as CategoryId)) as CategoryId[];
   const seen = (Array.isArray(body.seen) ? body.seen : []).filter((s: unknown) => typeof s === "string").slice(-150).map((s: string) => s.slice(0, 200));
@@ -70,7 +70,7 @@ export async function POST(req: Request) {
   const others = IDS.filter((i) => !preferred.includes(i) && score(i) > -9);
   const weight = (i: CategoryId) => (interests.includes(i) ? 3 : 0) + Math.max(1, score(i)); // a picked interest counts like one like; draw() falls back to all if empty
   const plan = feed
-    ? { facts: preferred.length ? shuffle([...draw(8, preferred, weight), ...draw(4, others)]) : draw(12, IDS), topics: [] as CategoryId[], suggestions: [] as CategoryId[] }
+    ? { facts: preferred.length ? shuffle([...draw(4, preferred, weight), ...draw(2, others)]) : draw(6, IDS), topics: [] as CategoryId[], suggestions: [] as CategoryId[] }
     : preferred.length
       ? { facts: [...draw(2, preferred, weight), ...draw(1, others)], topics: [...shuffle(preferred), ...shuffle(others)].slice(0, 4), suggestions: [...draw(2, preferred, weight), ...draw(1, others)] }
       : { facts: draw(3, IDS), topics: draw(4, IDS), suggestions: draw(3, IDS) };
