@@ -31,6 +31,15 @@ Uma app que entrega curiosidade em doses pequenas e escolhidas para ti:
 | **Ask** | Resposta curta a qualquer pergunta, com título e categoria, e conversa de seguimento ("How does that work?"). |
 | **Saved** | Os factos e perguntas que guardaste, para ler mais tarde. |
 
+### Como usar a app
+
+1. Abre https://forthecurious.netlify.app e carrega em **Get started**.
+2. Escreve o teu nome e carrega em **Set up your preferences**.
+3. Responde às três perguntas: como gostas dos factos, que temas te interessam e quando costumas ler.
+4. Na **Home** vês os factos escolhidos para ti. Carrega em **How does that work?** para saber mais, ou escreve uma pergunta na caixa.
+5. No **Explore** descobres mais factos. Guarda os que gostas (**Save**) ou passa à frente (**Not for me**). No telemóvel, desliza para a direita ou para a esquerda.
+6. No menu da tua conta (canto superior direito), em **Saved facts**, encontras tudo o que guardaste.
+
 ### Personalização
 
 - Os temas que escolhes no onboarding dominam o feed.
