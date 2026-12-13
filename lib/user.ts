@@ -1,0 +1,75 @@
+"use client";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+
+export { CATEGORIES, category, chipStyle, type CategoryId } from "./categories";
+import type { CategoryId } from "./categories";
+
+// style / when: onboarding answers, kept for when the prompts use them (not read anywhere yet).
+export type User = { name: string; email: string; interests: CategoryId[]; style?: string; when?: string };
+
+// ponytail: fake login in localStorage, swap for real auth + DB once the frontend is final.
+const KEY = "ftc-user";
+export const getUser = (): User | null => JSON.parse(localStorage.getItem(KEY) ?? "null");
+export const saveUser = (u: User) => localStorage.setItem(KEY, JSON.stringify(u));
+export const logout = () => localStorage.removeItem(KEY);
+
+// For pages that need an account: no user → /login, no interests → /onboarding,
+// both coming back here afterwards via ?next.
+export function useUser(needsInterests = true) {
+  const [user, setUser] = useState<User | null>(null);
+  const router = useRouter();
+  useEffect(() => {
+    const u = getUser();
+    const next = `?next=${encodeURIComponent(location.pathname + location.search)}`;
+    if (!u) router.replace("/login" + next);
+    else if (needsInterests && !u.interests.length) router.replace("/onboarding" + next);
+    else setUser(u);
+  }, [router, needsInterests]);
+  return user;
+}
+
+// Only allow same-site paths as redirect targets.
+export const safeNext = (next: string | null) => (next?.startsWith("/") && !next.startsWith("//") ? next : "/");
+
+// Taste per category, built from what you do with facts in Explore. The deeper the engagement, the bigger the nudge.
+// Saved with the account on this device; guests keep them only until the browser closes.
+export type Taste = Partial<Record<CategoryId, number>>;
+const TASTE_KEY = "ftc-taste";
+const tasteStore = () => (getUser() ? localStorage : sessionStorage);
+export const getTaste = (): Taste => JSON.parse(tasteStore().getItem(TASTE_KEY) ?? "{}");
+export const NUDGE = { open: 1, ask: 2, save: 3, pass: -3 } as const;
+export function rate(id: CategoryId, delta: number) {
+  const t = getTaste();
+  t[id] = (t[id] ?? 0) + delta;
+  tasteStore().setItem(TASTE_KEY, JSON.stringify(t));
+}
+// Saved facts and questions, listed on the profile. Same storage rules as taste.
+export type Saved = { text: string; category: CategoryId; title?: string };
+const SAVED_KEY = "ftc-saved";
+export const getSaved = (): Saved[] => JSON.parse(tasteStore().getItem(SAVED_KEY) ?? "[]");
+export const isSaved = (text: string) => getSaved().some((s) => s.text === text);
+export function setSaved(item: Saved, on: boolean) {
+  const rest = getSaved().filter((s) => s.text !== item.text);
+  tasteStore().setItem(SAVED_KEY, JSON.stringify(on ? [item, ...rest] : rest));
+}
+
+// Save (1) or Not for me (-1): takes back the earlier choice; picking the same one again undoes it.
+// Saving also keeps the item for the profile. Returns the new vote.
+export function revote(item: Saved, prev: 1 | -1 | undefined, v: 1 | -1) {
+  const nudge = (x: 1 | -1) => (x === 1 ? NUDGE.save : NUDGE.pass);
+  if (prev) rate(item.category, -nudge(prev));
+  const next = prev === v ? undefined : v;
+  if (next) rate(item.category, nudge(next));
+  setSaved(item, next === 1);
+  return next;
+}
+
+// Full-page colour (onboarding steps, Feed): the whole page, footer included. An effect, not CSS :has(),
+// because Next keeps the previous page in the DOM (hidden) for a while after navigating.
+export function usePageBg(color: string) {
+  useEffect(() => {
+    document.body.style.background = `var(--${color})`;
+    return () => { document.body.style.background = ""; };
+  }, [color]);
+}

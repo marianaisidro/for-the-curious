@@ -1,49 +1,398 @@
+/* Tokens from the Figma variables ("Section 3"). */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --headings: #361415;
+  --body: #6d3639;
+  --bg: #fffbf3;
+  --white: #ffffff;
+  --hover-stroke: #3614151a; /* 10% */
+  --muted: #666963;
+  --art: #f0bdf1;
+  --history: #f5e9b4;
+  --mind: #bce9d0;
+  --science: #9ad7f5;
+  --nature: #fda580;
+  --world: #ecf588;
+  --tech: #b1c5f9;
+  --everyday: #ffa1a2;
+  --headings-hover: #290c0d;
+  --bg-hover: #f4ede1;
+  /* Hover = the colour a touch darker. */
+  --art-hover: color-mix(in srgb, var(--art), var(--headings) 6%);
+  --history-hover: color-mix(in srgb, var(--history), var(--headings) 6%);
+  --mind-hover: color-mix(in srgb, var(--mind), var(--headings) 6%);
+  --science-hover: color-mix(in srgb, var(--science), var(--headings) 6%);
+  --nature-hover: color-mix(in srgb, var(--nature), var(--headings) 6%);
+  --world-hover: color-mix(in srgb, var(--world), var(--headings) 6%);
+  --tech-hover: color-mix(in srgb, var(--tech), var(--headings) 6%);
+  --everyday-hover: color-mix(in srgb, var(--everyday), var(--headings) 6%);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--bg); color: var(--headings); font-family: var(--font-sans), system-ui, sans-serif; }
+a { color: inherit; text-decoration: none; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: 2px solid var(--headings); outline-offset: 2px; }
+[data-pointer] :focus-visible { outline: none; } /* set by Header while you use touch or a mouse */
 
-html {
-  height: 100%;
-}
+/* Header */
+.header { position: relative; z-index: 20; height: 88px; display: flex; align-items: center; justify-content: space-between; padding: 24px 62px; gap: 16px; }
+.header .logo img { height: 25px; width: auto; display: block; }
+.header-actions { display: flex; gap: 10px; }
+.nav { display: flex; gap: 8px; }
+.nav a { padding: 8px; border-radius: 8px; font-size: 16px; line-height: 16px; display: flex; align-items: center; gap: 6px; }
+.nav a.active { background: var(--history); font-weight: 500; }
+.nav a.active[href="/feed"] { background: var(--white); }
+.nav-icon { display: none; }
+.header-end { position: relative; width: 160px; display: flex; justify-content: flex-end; }
+.avatar { width: 36px; height: 36px; border-radius: 8px; background: var(--tech); color: var(--bg); font-weight: 600; font-size: 13px; line-height: 16px; display: grid; place-items: center; }
+.menu.account-menu { top: 53px; width: max-content; min-width: 160px; white-space: nowrap; }
+.account-menu strong { padding: 10px 12px; font-size: 16px; font-weight: 500; }
 
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
-}
+/* Type */
+.h1 { font-size: 42px; line-height: 52.5px; font-weight: 600; letter-spacing: -0.8px; }
+.sub { font-size: 16px; line-height: 20px; color: var(--body); }
+.small { font-size: 14px; line-height: 17.5px; color: var(--body); }
+.heading { display: flex; flex-direction: column; gap: 8px; text-align: center; }
+.heading.left { text-align: left; align-self: stretch; }
 
-body {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+/* Layout */
+.section { padding: 92px 62px 102px; display: flex; flex-direction: column; gap: 40px; align-items: center; }
+.hero { padding: 92px 24px 122px; display: flex; flex-direction: column; gap: 32px; align-items: center; text-align: center; }
+.page-pad { padding: 24px; }
 
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
-}
+/* Buttons (Figma "Button": Primary / Secondary / Tertiary) */
+.btn { height: 40px; padding: 0 12px; border-radius: 8px; background: var(--headings); color: var(--bg); font-size: 16px; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none; transition: background 0.15s, color 0.15s, border-color 0.15s; }
+.btn:hover:not(:disabled) { background: var(--headings-hover); color: var(--bg-hover); }
+.btn:disabled { opacity: 0.3; }
+.btn .arrow { font-family: Inter, system-ui, sans-serif; font-size: 14px; }
+.btn-secondary { background: none; color: var(--headings); border: 1px solid var(--headings); }
+.btn-secondary:hover:not(:disabled) { background: none; color: var(--headings-hover); border-color: var(--headings-hover); }
+.btn-tertiary { height: 32px; padding: 0 2px; border-radius: 0; background: none; color: var(--headings); justify-content: flex-start; }
+.btn-tertiary:hover:not(:disabled) { background: none; color: var(--headings-hover); text-decoration: underline; }
+.link { text-decoration: underline; font-size: 14px; color: var(--body); }
 
-a {
-  color: inherit;
-  text-decoration: none;
-}
+/* Chips (Figma "chip"): colour = category; pressed = outlined. */
+.chips { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.chip { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--hover-stroke); font-size: 12px; line-height: 1; color: var(--headings); white-space: nowrap;
+  background: var(--chip, var(--bg)); transition: background 0.15s, border-color 0.15s; }
+a.chip:hover, button.chip:hover { background: var(--chip-hover, var(--bg-hover)); }
+.chip[aria-pressed="true"] { background: var(--chip-hover, var(--bg-hover)); border-color: var(--headings); box-shadow: inset 0 0 0 0.2px var(--headings); } /* hover colour + 1.2px stroke, layout unchanged */
+.tag { flex: none; align-self: flex-start; }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
+/* Composer (Figma "Composer"): underlined, camera + send on the right. */
+.composer { width: 760px; max-width: 100%; display: flex; align-items: flex-end; gap: 16px; padding: 12px 16px; border-bottom: 1px solid var(--hover-stroke); text-align: left; }
+.composer textarea { flex: 1; min-width: 0; field-sizing: content; max-height: 240px; border: 0; resize: none; outline: none; background: none;
+  font-size: 16px; line-height: 19px; color: var(--body); padding: 5px 0 6px; }
+.composer.tall textarea { padding-top: 125px; } /* Figma: 132px of empty field above the text */
+.composer textarea::placeholder { color: var(--body); opacity: 0.5; }
+.composer-tools { flex: none; width: 70px; display: flex; gap: 10px; }
+.tool-btn { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; color: var(--headings); }
+.tool-btn[aria-disabled] { cursor: not-allowed; }
+.tool-btn.send { background: var(--headings); color: var(--bg); font-family: Inter, system-ui, sans-serif; font-size: 14px; }
+.tool-btn.send:disabled { opacity: 0.3; }
+.suggest { width: 760px; max-width: 100%; display: flex; flex-direction: column; gap: 16px; }
+.suggest .chips { gap: 16px; }
+.suggest .chip { white-space: normal; }
+
+/* Cards (Figma "Fact card"): coloured, tag + title + art + link. */
+.card { border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 16px; align-items: stretch; }
+.card-head { display: flex; gap: 32px; align-items: flex-start; }
+.card-stack { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.card-title { flex: 1; font-size: 26px; line-height: 29.1px; font-weight: 600; letter-spacing: -0.3px; color: var(--headings); }
+.card-art { display: block; width: 100%; border-radius: 16px; object-fit: cover; background: var(--bg) center / cover no-repeat; }
+.pin, .swipe:not(.behind) { cursor: pointer; }
+/* Whole card clickable: the card's link stretches over it (keyboard still lands on the real link). */
+.card:has(.card-link) { position: relative; cursor: pointer; }
+.card-link::after { content: ""; position: absolute; inset: 0; border-radius: 20px; }
+/* Card colour = category (--chip); hover = darker category colour + 30% stroke (inset, so nothing moves). */
+.card, .topic { background: var(--chip, none); transition: background 0.15s, box-shadow 0.15s; }
+@media (hover: hover) { .card:hover, .topic:hover { background: var(--chip-hover, var(--chip, none)); box-shadow: inset 0 0 0 1px #3614154d; } }
+.card .tag { background: none; } /* the tag takes the card's colour, hover included */
+
+/* Options menu (Figma "Options Menu") */
+.pin-menu { position: relative; z-index: 1; flex: none; } /* above the stretched card link */
+.icon-btn { width: 40px; height: 40px; border-radius: 8px; display: grid; place-items: center; color: var(--headings); }
+.icon-btn:hover, .icon-btn[aria-expanded="true"] { background: var(--bg); border-radius: 12px; }
+.menu { position: absolute; right: 0; top: 44px; z-index: 30; width: 160px; padding: 6px; border-radius: 12px; background: var(--bg);
+  filter: drop-shadow(0 8px 16px #36141533); display: flex; flex-direction: column; }
+.menu button, .menu a, .menu-item { display: flex; align-items: center; gap: 6px; text-align: left; padding: 10px 12px; border-radius: 8px; font-size: 14px; line-height: normal; color: var(--headings); }
+.menu button:hover, .menu a:hover, .menu button:focus-visible, .menu a:focus-visible, .menu-item:hover { background: var(--history); }
+.vote .menu-item[aria-pressed="true"] { background: color-mix(in srgb, var(--headings) 15%, transparent); } /* picked: darker tint of whatever is behind */
+
+/* Footer */
+.footer { display: flex; flex-direction: column; gap: 30px; padding: 80px 62px 40px; }
+.footer-top { height: 75px; display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; }
+.footer-top img { width: 522px; min-width: 0; height: auto; flex: 0 1 522px; }
+.footer-top p { flex: 0 1 571px; font-size: 28px; line-height: 35px; font-weight: 500; color: var(--headings); text-align: right; }
+.footer small { font-size: 16px; line-height: 20px; color: var(--body); text-align: right; }
+
+/* Landing (Figma: promo with photo, chips switch the sample chat) */
+.promo { position: relative; height: max(560px, calc(100svh - 136px)); /* header 88 + padding 24×2 = full screen */ border-radius: 24px; overflow: hidden; padding: 56px 38px; display: flex; gap: 80px; align-items: center;
+  background: linear-gradient(#0000004d, #0000004d), url(/landing.jpg) center / cover no-repeat; }
+.promo-copy { flex: 1; min-width: 0; height: 100%; padding: 52px 0; display: flex; flex-direction: column; justify-content: space-between; }
+.promo-title { font-family: var(--font-serif), serif; font-weight: 400; font-size: 92px; line-height: 0.9; letter-spacing: -1.4px; color: var(--bg); }
+.promo-chips { display: flex; flex-wrap: wrap; gap: 12px; }
+.promo-chips .chip { padding: 6px 8px; }
+/* Figma chip states: selected = full colour + darker stroke; else 50% colour on off-white, text at 40%, full text on hover. */
+.promo-chips .chip { background: color-mix(in srgb, var(--c) 50%, var(--bg)); border-color: var(--hover-stroke); color: color-mix(in srgb, var(--headings) 40%, transparent); }
+.promo-chips .chip:hover { color: var(--headings); }
+.promo-chips .chip[aria-pressed="true"] { background: var(--c); border-color: #36141599; color: var(--headings); box-shadow: none; }
+.promo-chat { flex: 1; min-width: 0; list-style: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.promo-chat li { width: min(520px, 100%); padding-left: 40px; display: flex; opacity: 0; animation: bubble 0.4s ease-out forwards; animation-delay: calc(var(--n) * 0.9s + 0.2s); }
+.promo-chat .me { justify-content: flex-end; }
+.promo-chat span { padding: 10px 14px; font-size: 15px; line-height: 21px; }
+.promo-chat .me span { background: var(--accent); transition: background 0.3s; color: var(--headings); border-radius: 16px 16px 4px 16px; }
+.promo-chat .app span { width: 408px; max-width: 100%; background: #fffbf3eb; color: var(--body); border-radius: 16px 16px 16px 4px; }
+@keyframes bubble { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .promo-chat li { animation: none; opacity: 1; } }
+
+/* Sign up */
+.signup { height: 688px; display: flex; gap: 0; }
+.signup-art { width: 694px; flex: none; border-radius: 24px; overflow: hidden; padding: 72px 38px 56px; display: flex; flex-direction: column; justify-content: space-between;
+  background: linear-gradient(#0000004d, #0000004d), url(/octopus.jpg) center / cover no-repeat; }
+.signup-title { animation: fade 0.5s ease-out; font-family: var(--font-serif), serif; font-size: 72px; line-height: 0.9; letter-spacing: -1.4px; color: var(--bg); text-align: center; }
+.signup-art .promo-chips { justify-content: center; }
+.signup-form { flex: 1; min-width: 0; padding: 0 40px; display: flex; flex-direction: column; gap: 32px; align-items: center; justify-content: center; }
+.signup-form > * { width: 460px; max-width: 100%; }
+.signup-form .heading { gap: 12px; align-self: center; }
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 17.5px; color: var(--body); }
+.field i { font-style: normal; color: var(--everyday); margin-left: 2px; }
+.field input { height: 43.5px; padding: 13px; border: 0; border-bottom: 1px solid var(--hover-stroke); background: none; outline: none; font-size: 16px; color: var(--headings); }
+.field input:focus { border-bottom-color: var(--headings); }
+.signup-actions { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.signup-actions .btn:not(.btn-tertiary) { width: 100%; }
+
+/* Onboarding steps + Feed placeholder (Figma: 688px main, 118px side columns, dots) */
+.onboarding { height: 688px; padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.onboarding-row { flex: 1; width: 100%; display: grid; grid-template-columns: 118px 1fr 118px; align-items: end; }
+.onboarding-main { height: 100%; padding: 0 40px; display: flex; flex-direction: column; gap: 32px; align-items: center; justify-content: center; text-align: center; }
+.onboarding-main .heading { width: 800px; max-width: 100%; }
+.onboarding-main .chips { width: 800px; max-width: 100%; }
+.onboarding .skip { margin: 0 0 12px; white-space: nowrap; }
+.dots { display: flex; gap: 16px; }
+.dots i { width: 8px; height: 8px; border-radius: 2px; background: var(--headings); opacity: 0.3; }
+.dots i.on { opacity: 1; }
+.page-bg-art .dots i, .page-bg-tech .dots i { background: var(--bg); }
+.page-bg-world .onboarding-main { height: auto; flex: 1; }
+.row-actions { display: flex; gap: 16px; }
+
+/* Profile (no new design yet) */
+.profile .chips { max-width: 760px; }
+.profile { gap: 48px; }
+.explore-chips { max-width: 800px; margin-bottom: 32px; } /* 72px to the cards */
+.profile-group { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.profile-group h2 { font-size: 22px; line-height: 26px; font-weight: 600; }
+.profile-group .chips { margin-top: 12px; }
+/* Topic chips (onboarding, profile, Explore filters): 15px text. */
+.onboarding-main .chips .chip, .profile .chips .chip, .explore-chips .chip { font-size: 15px; padding: 10px 14px; }
+
+/* Home: green band with the heading left and 3 cards right (Figma "main" 72/92, radius 40) */
+.band { background: var(--mind); transition: background-color 0.3s; /* fades to the active card's category colour (app/page.tsx) */ border-radius: 40px; padding: 72px 62px 92px; display: flex; gap: 72px; align-items: flex-start; }
+.band-intro { flex: 1; min-width: 0; position: sticky; top: 24px; padding: 72px 0; }
+.band-facts { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 40px; }
+.band .card { padding: 20px; height: 80svh; } /* each card 80% of the screen; the photo takes the rest */
+.band .card:hover { box-shadow: none; } /* the one place cards have no hover */
+.band .card-art { flex: 1; min-height: 0; }
+
+/* Home: Get back into (latest saved) */
+.back { padding: 92px 62px 122px; align-items: stretch; }
+.back-head { display: flex; gap: 32px; align-items: flex-end; }
+.back-head .heading { flex: 1; }
+.topics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px; }
+.topic { border-radius: 16px; padding: 12px; display: flex; gap: 20px; align-items: stretch; color: var(--headings); }
+.topic img { width: 81px; flex: none; border-radius: 8px; object-fit: cover; }
+.topic > span { flex: 1; min-width: 0; padding: 8px 0; display: flex; flex-direction: column; justify-content: center; gap: 8px; } /* text + button centred vertically */
+.topic strong { font-size: 18px; line-height: 20px; font-weight: 600; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; } /* 3 lines max, then … */
+.topic:hover .btn-tertiary { text-decoration: underline; }
+
+/* Explore + Saved Facts: columns */
+.pins { width: 100%; display: flex; gap: 40px; align-items: flex-start; }
+.pins-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 40px; }
+.saved-page { align-items: stretch; }
+.saved-page > .btn { align-self: center; }
+.saved-page .card { padding: 16px; }
+.saved-page .card-head { gap: 20px; }
+.saved-page .card-stack { gap: 8px; }
+
+/* Conversation (fact modal and /ask): question bubbles, answers with sources */
+.more { display: flex; flex-direction: column; gap: 32px; }
+.more-thread { display: flex; flex-direction: column; gap: 10px; }
+.more-turn { display: flex; flex-direction: column; gap: 10px; }
+.more-a { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; padding: 12px 0; }
+.more-a h2 { font-size: 18px; font-weight: 600; color: var(--headings); }
+.more-a p { font-size: 16px; line-height: 1.6; color: var(--body); }
+.more-q { align-self: flex-end; max-width: 560px; padding: 10px 14px; border-radius: 12px 12px 2px 12px; background: var(--bubble, var(--history)); font-size: 16px; line-height: 1.6; color: var(--body); }
+.more-badge { display: flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 6px; font-size: 12px; color: var(--headings); }
+.more-thumbs { display: flex; align-items: center; }
+.more-thumbs i { width: 10px; height: 10px; margin-right: -7px; border: 1px solid var(--history); border-radius: 2px; background: url(/octopus.jpg) center / cover; }
+.more-thumbs i + i { width: 12px; height: 12px; margin: 0; }
+.more .composer { width: 100%; }
+/* Sources: "N Sources" opens numbered cards (details/summary, no JS) */
+.sources { align-self: stretch; }
+.sources summary { display: inline-flex; cursor: pointer; list-style: none; }
+.sources summary::-webkit-details-marker { display: none; }
+.sources summary:hover, .sources[open] summary { background: var(--history); }
+.source-list { list-style: none; padding: 0; margin-top: 8px; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+.source-list a { height: 100%; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 12px; background: var(--white); border: 1px solid var(--history); font-size: 13px; line-height: 1.3; color: var(--headings); }
+.source-list a:hover { background: var(--bg-hover); }
+.source-list small { font-size: 11px; color: var(--body); }
+.source-list span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Save / Not for me side list */
+/* Save / Not for me side by side (Figma "Frame 39"); the confirmation goes under them. */
+.vote { display: inline-flex; flex-direction: column; gap: 12px; }
+.vote [role="group"] { display: flex; }
+.vote p { width: 0; min-width: 100%; /* wraps to the buttons' width */ padding: 0 12px; font-size: 12px; line-height: 1.3; color: var(--body); }
+
+/* Explore desktop: fact modal (Figma "Fact Modal": 848 wide, 837 tall, top 92) */
+/* Height follows the content, up to 837px; always centred on screen. */
+.fact-modal { --modal: var(--bg); background: var(--bg); /* Figma: off-white; the topic colour is on the chip and your questions */ width: min(848px, calc(100vw - 48px)); max-width: none; height: fit-content; max-height: min(837px, calc(100vh - 48px)); margin: auto;
+  padding: 0; border: 0; border-radius: 20px; color: var(--headings); }
+.fact-modal::backdrop { background: #36141540; backdrop-filter: blur(4px); }
+.fact-modal-body { max-height: min(837px, calc(100vh - 48px)); padding: 24px; display: flex; flex-direction: column; }
+.modal-art { flex: none; height: 150px; border-radius: 16px; background-size: cover; background-position: center; padding: 18px; display: flex; justify-content: flex-end; align-items: flex-start; }
+.modal-close { background: var(--bg); border-radius: 8px; }
+.modal-close:hover { background: color-mix(in srgb, var(--bg) 90%, var(--headings)); }
+.fact-modal .menu-item:hover { background: color-mix(in srgb, var(--modal) 85%, var(--headings)); }
+.modal-head { display: flex; gap: 72px; align-items: flex-end; padding: 20px 0 12px; }
+.modal-head .vote { flex: none; }
+/* Composer stays put; only the conversation scrolls, newest at the bottom, older turns fading out at the top. */
+.fact-modal .more { flex: 0 1 auto; min-height: 0; gap: 0; } /* shrinks (and scrolls) only once the modal hits its max height */
+.fact-modal .more-thread { padding: 32px 32px 32px; }
+.fact-modal .more-q { align-self: stretch; max-width: none; margin-left: 56px; border-radius: 12px; }
+.ask-main .more-thread { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; mask-image: linear-gradient(transparent, #000 84px); }
+.ask-main .more-thread > :first-child { margin-top: auto; } /* bottom-aligned without breaking scroll */
+/* Modal: reads from the top; when the text is too long it scrolls and fades out at the top (once scrolled) and at the bottom (while there is more below). */
+@property --fade-top { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --fade-bot { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.fact-modal .more-thread { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; mask-image: linear-gradient(transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bot)), transparent); animation: more-fade linear both; animation-timeline: scroll(self); }
+@keyframes more-fade { from { --fade-top: 0px; --fade-bot: 84px; } 5%, 95% { --fade-top: 84px; --fade-bot: 84px; } to { --fade-top: 84px; --fade-bot: 0px; } }
+body:has(.fact-modal[open]) { overflow: hidden; }
+
+/* Ask: Back · title + conversation · Save / Not for me (Figma "Title" page, 688px main) */
+.ask-chat { height: 688px; padding: 24px; display: grid; grid-template-columns: 180px minmax(0, 1fr) 180px; } /* side columns fit Save + Not for me side by side */
+.ask-side { padding-top: 32px; display: flex; flex-direction: column; }
+.ask-side:first-child { padding: 32px 6px 6px; }
+.ask-main { min-height: 0; padding-top: 24px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.ask-main .h1 { width: min(800px, 100%); text-align: center; }
+.ask-main .more { flex: 1; min-height: 0; width: min(800px, 100%); }
+.ask-menu { display: none; }
+
+/* Mouse trail (app/Trail.tsx), coloured with the category colours */
+.trail { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 1000; }
+
+/* First-visit tour */
+.tour { position: fixed; inset: 0; z-index: 100; }
+.tour-dim { position: fixed; inset: 0; background: rgba(54, 20, 21, 0.2); backdrop-filter: blur(4px); }
+.tour-tip { position: fixed; width: 320px; background: var(--bg); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 8px 32px rgba(54, 20, 21, 0.25); }
+.tour-tip strong { font-size: 18px; }
+.tour-tip p { font-size: 14px; color: var(--body); }
+.tour-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+.btn-sm { height: 36px; }
+
+/* Loading placeholders while Gemini writes */
+.skeleton { color: var(--muted) !important; font-weight: 400 !important; font-size: 14px !important; animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.4; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Explore mobile: swipe stack */
+.stack { position: relative; width: 100%; }
+.swipe-unit { position: relative; z-index: 1; touch-action: pan-y; display: flex; flex-direction: column; }
+.swipe { height: clamp(360px, 100dvh - 380px, 535px); user-select: none; cursor: grab; position: relative; }
+.swipe:active { cursor: grabbing; }
+.swipe .card-art { flex: 1; min-height: 120px; }
+.swipe.behind { position: absolute; top: 0; left: 0; right: 0; z-index: 0; }
+.skeleton-card { background: var(--white); border: 1px solid var(--history); justify-content: center; }
+/* Swipe label (Figma "Item · Like" / "Item · Not for me"): above the moving card, at its middle, 8px in from the side it goes to. */
+.swipe-badge { position: absolute; z-index: 2; top: calc(var(--card-h, 500px) / 2 - 19px); display: flex; gap: 6px; align-items: center; padding: 10px 12px; border-radius: 8px; background: var(--bg); font-size: 14px; color: var(--headings); pointer-events: none; }
+.swipe-badge.like { right: 8px; }
+.swipe-badge.pass { left: 8px; }
+.swipe-caption { font-size: 12px; color: var(--body); text-align: center; }
+.stack .more { padding: 32px 0; }
+.stack .more-q { margin-left: 56px; }
+
+/* Mobile: same pieces, one column. In the app the header shows the logo mark, the nav (text only) and the avatar. */
+@media (max-width: 760px) {
+  .header { padding: 24px 16px; }
+  .header .logo .mark { height: 36px; }
+  .header-end { width: auto; }
+  .header-actions .btn-secondary { display: none; } /* Figma: only "Get started" fits next to the logo */
+  .nav a { padding: 6px; font-size: 15px; line-height: 15px; }
+  .h1 { font-size: 30px; line-height: 36px; letter-spacing: -0.6px; }
+  .hero { padding: 48px 24px; }
+  .section { padding: 40px 16px 64px; }
+  .page-pad { padding: 24px 16px; }
+  .composer.tall { min-height: 160px; } /* Figma Home: the field is 160px tall, text at the bottom */
+  .composer.tall textarea { padding-top: 41px; } /* at least 48px of empty field above the text once it grows */
+  .card-title { font-size: 22px; line-height: 26px; }
+
+  .footer { padding: 48px 16px 40px; }
+  .footer-top { height: auto; flex-direction: column; align-items: center; gap: 20px; }
+  .footer-top img { width: 201px; flex: none; }
+  .footer-top p { flex: none; font-size: 16px; line-height: 1.2; text-align: center; }
+  .footer small { text-align: center; }
+
+  .promo { height: auto; flex-direction: column; align-items: stretch; gap: 24px; padding: 48px 16px; }
+  .promo-copy { padding: 20px 0; gap: 32px; }
+  .promo-title { font-size: 56px; }
+  /* Chips in one row that scrolls sideways; the chat keeps a fixed window, newest bubble at the bottom. */
+  .promo-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .promo-chat { flex: none; height: 253px; overflow: hidden; justify-content: flex-end; }
+  .promo-chat li { padding-left: 0; }
+
+  .signup { height: auto; flex-direction: column; gap: 24px; }
+  .signup-art { width: auto; padding: 48px 20px; gap: 52px; justify-content: flex-start; }
+  .signup-title { font-size: 44px; }
+  .signup-art .promo-chips { justify-content: flex-start; }
+  .signup-form { padding: 12px 16px 0; }
+
+  .onboarding { height: auto; min-height: calc(100dvh - 160px); padding: 32px 16px; gap: 32px; }
+  .onboarding-row { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+  .onboarding-row > span { display: none; }
+  .onboarding-main { padding: 0; }
+  .onboarding .skip { margin: 0; }
+
+  .band { flex-direction: column; gap: 24px; padding: 48px 16px; }
+  .band-intro { position: static; padding: 0; align-self: stretch; }
+  .band-intro .heading { text-align: center; }
+  .band-facts { gap: 24px; }
+  .band .card { height: auto; }
+  .band .card-head { gap: 12px; }
+  .band .card-art { flex: none; height: 250px; }
+  /* Get back into: centred heading, the button moves under the topics. */
+  .back { padding: 48px 16px; gap: 24px; }
+  .back-head { display: contents; }
+  .back-head .heading { text-align: center; }
+  .back-head .btn { order: 1; align-self: center; }
+  .topics { grid-template-columns: 1fr; gap: 16px; }
+  /* Scrolling down, the topics pile up at the top of the screen, 11px apart (Figma "stack"); each new one lands in front. */
+  .topic { min-height: 140px; position: sticky; top: calc(16px + var(--i) * 11px); }
+
+  .saved-page, .explore { padding: 48px 16px; gap: 24px; }
+  /* Explore: card hugs its content (Figma: 298px art), ••• top right, Not for me / Save below. */
+  /* The card fills the screen down to 16px above the bottom (it starts 224px down: header, padding, heading).
+     Every card has the same height, so the one behind stays hidden; the photo fills what the title leaves. */
+  .stack { --card-h: max(400px, calc(100svh - 240px)); }
+  .swipe { height: var(--card-h); padding: 16px 16px 48px; gap: 16px; border-radius: 20px; }
+  .swipe .card-head { gap: 12px; }
+  .swipe .card-art { flex: 1; min-height: 0; }
+  .swipe .card-title { font-size: 20px; line-height: 1.2; letter-spacing: -0.3px; }
+  .swipe-unit { gap: 24px; }
+  .swipe-unit .more { padding: 0 8px; }
+  .pins { gap: 24px; }
+  .pins-col { gap: 24px; }
+
+  /* Ask: ← and ••• (Save / Not for me) on one row above the title; the conversation scrolls in a fixed window. */
+  .ask-chat { height: auto; padding: 24px; display: flex; flex-direction: column; gap: 24px; }
+  .ask-side:first-child { padding: 0; flex-direction: row; justify-content: space-between; align-items: center; }
+  .ask-side:last-child, .back-label { display: none; }
+  .ask-menu { display: block; }
+  .ask-main { height: 612px; padding: 0; gap: 24px; }
+  .ask-main .composer { border: 1px solid var(--history); border-radius: 12px; }
 }
+@keyframes fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .signup-title { animation: none; } }

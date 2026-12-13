@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# For the Curious
 
-## Getting Started
+Fun facts and honest answers for people who never stopped asking why.
 
-First, run the development server:
+An MVP built during the Vibe Coding course. It turns everyday curiosity and small free moments into short learning moments: a few facts picked for you each day, and answers you can read in about a minute.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## What you can do
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Home:** ask anything, and get a few facts picked for you today.
+- **Explore:** browse facts by category. On mobile, swipe right to save and left to pass.
+- **Ask:** get a short answer to any question, then ask follow-ups.
+- **Saved:** come back to the facts you saved.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Answers are written by Google Gemini and marked as AI-generated.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Good to know
 
-## Learn More
+- Accounts are only a demo: your name, interests and saved facts stay in your browser (localStorage). Nothing is stored on a server.
+- Card images are placeholders for now.
 
-To learn more about Next.js, take a look at the following resources:
+## Run it locally
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+You need Node.js and a Gemini API key.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Install: `npm install`
+2. Create `.env.local` with your key: `GEMINI_API_KEY=your-key`
+3. Start: `npm run dev` and open http://localhost:3000
 
-## Deploy on Vercel
+Optional settings in `.env.local`:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `AI_OFF=1` uses sample text instead of Gemini (no requests spent).
+- `GEMINI_SEARCH=1` adds Google Search sources to answers (needs billing on the Gemini account).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Built with Next.js.
