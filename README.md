@@ -40,11 +40,28 @@ Uma app que entrega curiosidade em doses pequenas e escolhidas para ti:
 5. No **Explore** descobres mais factos. Guarda os que gostas (**Save**) ou passa à frente (**Not for me**). No telemóvel, desliza para a direita ou para a esquerda.
 6. No menu da tua conta (canto superior direito), em **Saved facts**, encontras tudo o que guardaste.
 
-### Personalização
+### O que te aparece e porquê
 
-- Os temas que escolhes no onboarding dominam o feed.
-- Outras categorias aparecem raramente (cerca de 1 cartão em 8) e vão crescendo com o teu interesse: guardar (+3), fazer uma pergunta (+2) e abrir um facto (+1) aumentam o peso de uma categoria, e "Not for me" (−3) diminui-o.
-- A app lembra-se do que já te mostrou, para não repetir factos.
+- **Home:** de cada vez que a abres (e a cada 10 minutos, se ficares), recebes 3 factos, 4 tópicos para explorar e 3 sugestões de perguntas, todos novos.
+- **Explore:** os factos chegam em grupos de 6. O grupo seguinte já está a ser preparado enquanto lês, para não teres de esperar.
+- **Que temas:** os temas que escolhes no onboarding dominam. Outras categorias aparecem raramente (cerca de 1 cartão em 8 numa conta nova) e vão crescendo com o teu interesse: guardar (+3), fazer uma pergunta (+2) e abrir um facto (+1) aumentam o peso de uma categoria, e "Not for me" (−3) diminui-o.
+- **Sem repetições:** a app lembra-se dos últimos 150 factos que te mostrou e pede à IA que não os repita. Se mesmo assim algum se repetir, é retirado antes de aparecer.
+- **Factos pouco conhecidos:** a IA é instruída a preferir coisas surpreendentes e menos conhecidas, de épocas, lugares e escalas variadas, em vez das curiosidades mais famosas.
+
+### Como é escrito para ti
+
+A resposta à pergunta "How do you like your facts?" do onboarding muda a forma como a app escreve:
+
+| Escolha | Respostas no chat | Factos na Home e no Explore |
+| --- | --- | --- |
+| **Quick & fun** | 40 a 80 palavras: frases curtas, palavras do dia a dia, tom leve, seguidas de 2 a 4 pontos. Títulos simples e sem jargão. | Curtos e fáceis de ler (até 80 caracteres). |
+| **A little of both** | 90 a 160 palavras: um parágrafo de contexto e 3 a 5 pontos principais. | Até 110 caracteres. |
+| **Leave nothing out!** | 220 a 380 palavras: como e porquê, com contexto, história e números bem estabelecidos, em vários parágrafos. | Cada facto inclui um detalhe preciso (um número, um nome, uma data) quando existe um bem estabelecido. |
+
+- Em todos os estilos, a resposta começa pelo ponto mais surpreendente.
+- Se pedires mais detalhe numa pergunta de seguimento, recebes sempre, seja qual for o estilo.
+- Se a pergunta for vaga (uma só palavra, como "beer"), a app não responde logo: sugere 4 perguntas mais concretas para escolheres.
+- A resposta a "quando costumas ler" fica guardada, mas ainda não muda nada nesta versão.
 
 ## IA, fiabilidade e transparência
 
