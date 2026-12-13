@@ -55,7 +55,7 @@ export default function Onboarding() {
       { bg: "art", title: <>Hi, {user.name}!<br />Let’s set up your preferences</>, body: null, cta: "Let’s do it!", go: next },
       { bg: "tech", title: <>How do you like<br />your facts?</>, body: single(STYLES, style, setStyle), cta: "Next", go: next },
       { bg: "bg", title: <>What sparks your curiosity the most?</>, body: topicChips(true), cta: "Next", go: next },
-      { bg: "history", title: <>What sparks your curiosity the most?</>, body: single(WHEN, when, setWhen), cta: "Next", go: finish },
+      { bg: "history", title: <>When are you most curious?</>, body: single(WHEN, when, setWhen), cta: "Next", go: finish },
     ];
     const s = STEPS[step];
     return (
