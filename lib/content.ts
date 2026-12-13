@@ -40,7 +40,14 @@ function remember(feed: Feed) {
   localStorage.setItem(SEEN_KEY, JSON.stringify([...getSeen(), ...items].slice(-150)));
 }
 
+// The page loader (app/Loader.tsx) draws one C in 1.4s. A quick answer (often an error) waits until the C is fully drawn,
+// so the loader never flashes as a dot and vanishes.
+const ONE_C = 1300;
 async function fetchFeed(body: object): Promise<Feed> {
+  const drawn = new Promise((r) => setTimeout(r, ONE_C));
+  try { return await getFeed(body); } finally { await drawn; }
+}
+async function getFeed(body: object): Promise<Feed> {
   const res = await fetch("/api/discover", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

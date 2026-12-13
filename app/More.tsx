@@ -4,7 +4,6 @@ import { type Answer, type Turn, askQuestion } from "@/lib/content";
 import { type CategoryId, NUDGE, rate } from "@/lib/user";
 import { category } from "@/lib/categories";
 import Composer from "./Composer";
-import Loader from "./Loader";
 
 // A short conversation about a fact (Explore) or a question (/ask): the first answer, then follow-ups.
 // The first answer is fetched only once you scroll to it (saves quota), unless `eager`.
@@ -64,7 +63,7 @@ export default function More({ f, eager, asked: showQ, onFirst }: {
           {t.error ? <p className="small" role="alert">{t.error}</p>
             : t.a ? (
               <div className="more-a"><Typed a={t.a} /></div>
-            ) : <Loader text={false} className="loader-start" />}
+            ) : <p className="more-wait">Looking into it…</p> /* the C loader is for pages only, not inside the chat */}
         </div>
       ))}
       </div>

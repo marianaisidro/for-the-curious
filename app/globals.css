@@ -135,7 +135,10 @@ a.chip:hover, button.chip:hover { background: var(--chip-hover, var(--bg-hover))
 
 /* Landing (Figma: promo with photo, chips switch the sample chat) */
 .promo { position: relative; height: max(560px, calc(100svh - 136px)); /* header 88 + padding 24×2 = full screen */ border-radius: 24px; overflow: hidden; padding: 56px 38px; display: flex; gap: 80px; align-items: center;
-  background: linear-gradient(#0000004d, #0000004d), url(/landing.jpg) center / cover no-repeat; }
+  isolation: isolate; background: var(--headings) url(/landing-poster.jpg) center / cover no-repeat; }
+/* Video at the back, the 30% dark overlay over it, the content on top. */
+.promo-video { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+.promo::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #0000004d; }
 .promo-copy { flex: 1; min-width: 0; height: 100%; padding: 52px 0; display: flex; flex-direction: column; justify-content: space-between; }
 .promo-title { font-family: var(--font-serif), serif; font-weight: 400; font-size: 92px; line-height: 0.9; letter-spacing: -1.4px; color: var(--bg); }
 .promo-chips { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -199,6 +202,7 @@ a.chip:hover, button.chip:hover { background: var(--chip-hover, var(--bg-hover))
 .profile { gap: 64px; }
 .profile-actions { margin-top: -32px; display: flex; flex-direction: column; gap: 16px; align-items: center; } /* 32px under the last question */
 .explore-chips { max-width: 800px; margin-bottom: 32px; } /* 72px to the cards */
+.error-state { display: flex; flex-direction: column; align-items: center; gap: 24px; margin-top: 48px; text-align: center; }
 .profile-group { display: flex; flex-direction: column; gap: 8px; align-items: center; }
 .profile-group h2 { font-size: 22px; line-height: 26px; font-weight: 600; }
 .profile-group .chips { margin-top: 12px; }
@@ -217,6 +221,8 @@ a.chip:hover, button.chip:hover { background: var(--chip-hover, var(--bg-hover))
 .back { padding: 92px 62px 122px; align-items: stretch; }
 .back-head { display: flex; gap: 32px; align-items: flex-end; }
 .back-head .heading { flex: 1; }
+.back.empty { padding: 92px 24px 122px; }
+.saved-empty { background: var(--world); border-radius: 24px; padding: 52px 38px; }
 .topics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px; }
 .topic { border-radius: 16px; padding: 12px; display: flex; gap: 20px; align-items: stretch; color: var(--headings); }
 .topic .photo { width: 81px; flex: none; border-radius: 8px; }
@@ -310,16 +316,19 @@ body:has(.fact-modal[open]) { overflow: hidden; }
 .btn-sm { height: 36px; }
 
 /* Loading placeholders while Gemini writes */
-/* Loader (app/Loader.tsx): the logo's "C" fills in along its curve, from the top tip round to the bottom, then starts again. */
-@property --fill { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+/* Loader (app/Loader.tsx): the logo's "C" drawn as a line, 72px, with a fixed 3px stroke (as thick as the 36px logo),
+   in a random category colour each round. */
 .loader { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
 .loader-page { flex: 1; min-height: 40svh; }
-.loader-start { align-items: flex-start; }
-.loader-c { position: relative; width: 36px; height: 36px; background: color-mix(in srgb, var(--headings) 15%, transparent); mask: url(/mark.svg) center / contain no-repeat; }
-.loader-c::after { content: ""; position: absolute; inset: 0; background: conic-gradient(from 60deg, transparent calc(360deg - var(--fill)), var(--headings) 0); animation: c-fill 2.4s infinite; }
-@keyframes c-fill { 0% { --fill: 0deg; animation-timing-function: ease-in-out; } 80%, 100% { --fill: 360deg; } }
+.loader-c { width: 72px; height: 72px; overflow: visible; }
+.loader-c path { stroke-width: 1.5; stroke-linecap: round; } /* 1.5 viewBox units × 2 (36 → 72px) = 3px */
+.loader-line { stroke-dasharray: 1 2; stroke-dashoffset: 1; animation: c-draw 1.4s infinite; } /* 1 2: nothing shows at 0% */
+@keyframes c-draw { 0% { stroke-dashoffset: 1; animation-timing-function: cubic-bezier(0.6, 0, 0.3, 1); } 85%, 100% { stroke-dashoffset: 0; } } /* quick start, soft landing, short pause */
 .loader-text { font-size: 16px; line-height: 20px; color: var(--body); }
-@media (prefers-reduced-motion: reduce) { .loader-c::after { animation: none; --fill: 360deg; } }
+/* Chat: a quiet line while the answer loads. */
+.more-wait { font-size: 14px; color: var(--muted); animation: wait 1.4s ease-in-out infinite; }
+@keyframes wait { 50% { opacity: 0.4; } }
+@media (prefers-reduced-motion: reduce) { .loader-line, .more-wait { animation: none; stroke-dashoffset: 0; } }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Explore mobile: swipe stack */
@@ -398,6 +407,8 @@ body:has(.fact-modal[open]) { overflow: hidden; }
   .back-head { display: contents; }
   .back-head .heading { text-align: center; }
   .back-head .btn { order: 1; align-self: center; }
+  .back.empty { padding: 48px 16px; }
+  .back-head.saved-empty { display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 40px 20px; }
   .topics { grid-template-columns: 1fr; gap: 16px; }
   /* Scrolling down, the topics pile up at the top of the screen, 11px apart (Figma "stack"); each new one lands in front. */
   .topic { min-height: 140px; position: sticky; top: calc(16px + var(--i) * 11px); }

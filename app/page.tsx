@@ -87,8 +87,18 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Latest saved facts. Hidden until something is saved. */}
-      {saved.length > 0 && (
+      {/* Latest saved facts. Until something is saved: a card that sends you to Explore (Figma "Save to check later"). */}
+      {saved.length === 0 ? (
+        <section className="section back empty">
+          <div className="back-head saved-empty">
+            <div className="heading left">
+              <h2 className="h1">Save to check later</h2>
+              <p className="sub">Save the facts you love in Explore and they’ll wait for you here.</p>
+            </div>
+            <Link href="/explore" className="btn">Explore <span className="arrow" aria-hidden>→</span></Link>
+          </div>
+        </section>
+      ) : (
         <section className="section back" data-tour="topics">
           <div className="back-head">
             <div className="heading left">

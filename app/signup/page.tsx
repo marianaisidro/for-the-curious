@@ -15,6 +15,8 @@ const QUESTIONS = [
   "Did you know a real moth was once found in a computer?",
   "Did you know chilling an onion makes you cry less?",
 ];
+// Background photo per category (picked by hand). Nature keeps the octopus.
+const BG = (id: string) => (id === "nature" ? "/octopus.jpg" : `/bg/${id}.jpg`);
 
 export default function SignUp() {
   const router = useRouter();
@@ -22,7 +24,10 @@ export default function SignUp() {
   const [slide, setSlide] = useState(0);
   // New random order on every visit; set after mount (random on the server would not match the browser).
   const [slides, setSlides] = useState<{ c: (typeof CATEGORIES)[number]; q: string }[]>([]);
-  useEffect(() => setSlides(shuffled(CATEGORIES.map((c, i) => ({ c, q: QUESTIONS[i] })))), []);
+  useEffect(() => {
+    setSlides(shuffled(CATEGORIES.map((c, i) => ({ c, q: QUESTIONS[i] }))));
+    CATEGORIES.forEach((c) => { new Image().src = BG(c.id); }); // load all photos up front, so a slide never flashes empty
+  }, []);
   const chips = useRef<HTMLDivElement>(null);
   useChipScroll(chips, slide);
   // Moves to the next category every 4s; clicking a chip restarts the timer from there.
@@ -43,8 +48,7 @@ export default function SignUp() {
   return (
     <section className="page-pad signup">
       <title>{"Sign up · For the Curious"}</title>
-      <div className="signup-art">
-        {/* ponytail: one photo for every slide until the Gemini images arrive */}
+      <div className="signup-art" style={slides[slide] && { backgroundImage: `linear-gradient(#0000004d, #0000004d), url(${BG(slides[slide].c.id)})` }}>
         <p key={slide + (slides[slide]?.q ?? "")} className="signup-title" aria-live="polite">{slides[slide]?.q}</p>
         <div ref={chips} className="promo-chips" role="group" aria-label="Topics">
           {slides.map(({ c }, i) => (

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { category, shuffled, useChipScroll } from "@/lib/user";
 import type { CategoryId } from "@/lib/categories";
 
-// Landing (signed out): photo, headline and a sample chat that plays itself out.
+// Landing (signed out): video, headline and a sample chat that plays itself out.
 // The chat types itself out, then moves on to the next category, on loop. The chips jump to one.
 // Every answer is a real, checked fact. `true` = the visitor. Order = CATEGORIES order.
 const DEMOS: { id: CategoryId; chat: [me: boolean, text: string][] }[] = [
@@ -101,6 +101,9 @@ export default function Landing() {
     <section className="page-pad">
       <title>{"For the Curious"}</title>
       <div className="promo" style={d && { "--accent": category(d.id).color } as React.CSSProperties}>
+        {/* Muted loop behind the dark overlay; with reduced motion it stays on the first frame. */}
+        <video className="promo-video" src="/landing.mp4" poster="/landing-poster.jpg" muted loop playsInline aria-hidden
+          autoPlay ref={(v) => { if (v && matchMedia("(prefers-reduced-motion: reduce)").matches) v.pause(); }} />
         <div className="promo-copy">
           <div className="promo-head">
             <h1 className="promo-title">Ask anything.<br />Get the why.</h1>

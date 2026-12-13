@@ -66,12 +66,15 @@ export default function Explore() {
           ))}
         </div>
       )}
-      {error && !facts.length ? null /* the error below replaces the loader */ : mobile ? <Stack facts={facts} needMore={load} /> : <Grid facts={facts} cats={cats} />}
-      {error ? (
-        <p className="small" role="alert">{error} <button className="link" onClick={load}>Try again</button></p>
-      ) : !mobile && facts.length > 0 && (
-        loading ? <Loader text={false} /> : <button className="btn" onClick={load}>Load more</button>
-      )}
+      {/* The error only shows when there is nothing to look at. A failed "more" in the background stays quiet:
+          on desktop Load more is the retry, on mobile the error shows once the stack runs out. */}
+      {error && !facts.length ? <ErrorState error={error} retry={load} />
+        : mobile ? <Stack facts={facts} needMore={load} error={error} />
+        : <Grid facts={facts} cats={cats} />}
+      {!mobile && facts.length > 0 && (loading ? <Loader text={false} /> : <>
+        {error && <p className="small" role="alert">{error}</p>} {/* only after you click Load more */}
+        <button className="btn" onClick={load}>Load more</button>
+      </>)}
     </section>
   );
 }
@@ -151,7 +154,14 @@ function FactModal({ f, vote, onClose, onChoose }: { f: Fact; vote?: 1 | -1; onC
 
 // Mobile: one card at a time. Swipe right = save, left = pass (Pass/Save do the same).
 // The conversation below the card is part of it: swiping anywhere on either moves both.
-function Stack({ facts, needMore }: { facts: Fact[]; needMore: () => void }) {
+const ErrorState = ({ error, retry }: { error: string; retry: () => void }) => (
+  <div className="error-state" role="alert">
+    <p className="sub">{error}</p>
+    <button className="btn btn-secondary" onClick={retry}>Try again</button>
+  </div>
+);
+
+function Stack({ facts, needMore, error }: { facts: Fact[]; needMore: () => void; error: string }) {
   const [pos, setPos] = useState(0);
   const [dx, setDx] = useState(0);
   const [leaving, setLeaving] = useState<0 | 1 | -1>(0);
@@ -169,7 +179,7 @@ function Stack({ facts, needMore }: { facts: Fact[]; needMore: () => void }) {
     setTimeout(() => { if (dir === -1) rate(top.category, NUDGE.pass); else if (!isSaved(top.text)) revote({ text: top.text, category: top.category }, undefined, 1); setPos((p) => p + 1); setDx(0); setLeaving(0); scrollTo({ top: 0 }); }, 250);
   }
 
-  if (!top) return <Loader className="loader-page" />;
+  if (!top) return error ? <ErrorState error={error} retry={needMore} /> : <Loader className="loader-page" />;
   const x = leaving ? leaving * 600 : dx;
   const dir = leaving || (dx > 30 ? 1 : dx < -30 ? -1 : 0); // which way the card is going
   return (
