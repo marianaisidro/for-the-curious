@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { ART, type Feed, nextBatch } from "@/lib/content";
+import { type Feed, nextBatch } from "@/lib/content";
+import { Photo } from "../Photo";
 import { CATEGORIES, type CategoryId, NUDGE, category, chipStyle, getTaste, isSaved, rate, revote, useUser } from "@/lib/user";
 import PinMenu from "@/app/PinMenu";
 import More from "@/app/More";
@@ -98,7 +99,7 @@ function Grid({ facts, cats }: { facts: Fact[]; cats: CategoryId[] }) {
           <div key={c} className="pins-col">
             {shownIdx.map((i, j) => { const f = facts[i]; return j % cols !== c ? null : (
               <article key={i} className="card pin" style={chipStyle(category(f.category))}
-                onClick={(e) => { if (!(e.target as HTMLElement).closest(".pin-menu")) setShown(i); }}>
+                onClick={(e) => { if (!(e.target as HTMLElement).closest(".pin-menu, a")) setShown(i); }}>
                 <div className="card-head">
                   <div className="card-stack">
                     <span className="chip tag">{category(f.category).label}</span>
@@ -109,7 +110,7 @@ function Grid({ facts, cats }: { facts: Fact[]; cats: CategoryId[] }) {
                     { label: "Not for me", checked: voteOf(i) === -1, on: () => choose(i, -1) },
                   ]} />
                 </div>
-                <img className="card-art" src={ART} alt="" style={(Math.floor(j / cols) + c) % 2 ? { height: 250 } : { aspectRatio: "1" }} />
+                <Photo className="card-art" q={f.photo ?? f.text} img style={(Math.floor(j / cols) + c) % 2 ? { height: 250 } : { aspectRatio: "1" }} />
                 <button className="btn btn-tertiary" aria-haspopup="dialog">How does that work? <span className="arrow" aria-hidden>→</span></button>
               </article>
             ); })}
@@ -131,9 +132,9 @@ function FactModal({ f, vote, onClose, onChoose }: { f: Fact; vote?: 1 | -1; onC
     <dialog ref={ref} className="fact-modal" aria-label={f.text} onClose={onClose}
       onClick={(e) => e.target === e.currentTarget && ref.current?.close()}> {/* click on the backdrop */}
       <div className="fact-modal-body">
-        <div className="modal-art" style={{ backgroundImage: `url(${ART})` }}>
+        <Photo className="modal-art" q={f.photo ?? f.text}>
           <button className="icon-btn modal-close" aria-label="Close" onClick={() => ref.current?.close()}><CloseIcon size={20} /></button>
-        </div>
+        </Photo>
         <div className="modal-head">
           <div className="card-stack">
             <span className="chip tag" style={{ background: c.color }}>{c.label}</span>
@@ -214,7 +215,7 @@ function Card({ f, behind, menu, ...rest }: { f: Fact; behind?: boolean; menu?: 
         </div>
         {menu}
       </div>
-      <div className="card-art" style={{ backgroundImage: `url(${ART})` }} /> {/* fills what the title leaves; tap anywhere on the card to open it */}
+      <Photo className="card-art" q={f.photo ?? f.text} /> {/* fills what the title leaves; tap anywhere on the card to open it */}
       <p className="swipe-caption">Scroll down to learn more</p>
     </article>
   );

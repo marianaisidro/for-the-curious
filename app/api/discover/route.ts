@@ -35,7 +35,7 @@ Never repeat or closely paraphrase anything in the "already shown" list.`;
 const SCHEMA = {
   type: "OBJECT",
   properties: {
-    facts: { type: "ARRAY", items: { type: "OBJECT", properties: { text: { type: "STRING" }, minutes: { type: "INTEGER" } }, required: ["text", "minutes"] } },
+    facts: { type: "ARRAY", items: { type: "OBJECT", properties: { text: { type: "STRING" }, minutes: { type: "INTEGER" }, photo: { type: "STRING" } }, required: ["text", "minutes", "photo"] } },
     topics: { type: "ARRAY", items: { type: "OBJECT", properties: { title: { type: "STRING" } }, required: ["title"] } },
     suggestions: { type: "ARRAY", items: { type: "OBJECT", properties: { text: { type: "STRING" } }, required: ["text"] } },
   },
@@ -77,7 +77,7 @@ export async function POST(req: Request) {
 
   const list = (cats: CategoryId[]) => (cats.length ? `, one per category in this order: ${cats.map(label).join("; ")}` : " (return an empty array)");
   const prompt = `Create:
-facts: ${plan.facts.length} one-sentence fun facts (max 110 characters each, "minutes" = 1 to 3 to read more)${list(plan.facts)}.
+facts: ${plan.facts.length} one-sentence fun facts (max 110 characters each, "minutes" = 1 to 3 to read more, "photo" = 1 to 3 plain English words to find a stock photo of what the fact is about)${list(plan.facts)}.
 topics: ${plan.topics.length} short, intriguing topic titles to explore (max 45 characters, not a question)${list(plan.topics)}.
 suggestions: ${plan.suggestions.length} curious questions someone might ask (max 60 characters)${list(plan.suggestions)}.
 Already shown (do not repeat):
@@ -94,7 +94,7 @@ ${seen.length ? seen.map((s: string) => `- ${s}`).join("\n") : "(nothing yet)"}`
     const shown = new Set(seen.map(norm));
     const fresh = (s: string) => typeof s === "string" && s.trim() && !shown.has(norm(s));
     return Response.json({
-      facts: plan.facts.map((category, i) => ({ category, text: out.facts?.[i]?.text, minutes: Math.min(3, Math.max(1, out.facts?.[i]?.minutes || 1)) })).filter((f) => fresh(f.text)),
+      facts: plan.facts.map((category, i) => ({ category, text: out.facts?.[i]?.text, minutes: Math.min(3, Math.max(1, out.facts?.[i]?.minutes || 1)), photo: String(out.facts?.[i]?.photo ?? "").slice(0, 60) || undefined })).filter((f) => fresh(f.text)),
       topics: plan.topics.map((category, i) => ({ category, title: out.topics?.[i]?.title })).filter((t) => fresh(t.title)),
       suggestions: plan.suggestions.map((category, i) => ({ category, text: out.suggestions?.[i]?.text })).filter((s) => fresh(s.text)),
     });

@@ -1,10 +1,10 @@
 import type { CategoryId } from "./categories";
 
-// ponytail: one placeholder photo for every card; real images come from Gemini later.
+// Placeholder art, shown until a card's Unsplash photo loads (app/Photo.tsx) or when there is none.
 export const ART = "/octopus.jpg";
 
 export type Feed = {
-  facts: { category: CategoryId; text: string; minutes: number }[];
+  facts: { category: CategoryId; text: string; minutes: number; photo?: string }[]; // photo = Unsplash search
   topics: { category: CategoryId; title: string }[];
   suggestions: { category: CategoryId; text: string }[];
   ai: boolean;
@@ -14,9 +14,9 @@ export type Feed = {
 export const FALLBACK: Feed = {
   ai: false,
   facts: [
-    { category: "nature", text: "An octopus has three hearts.", minutes: 1 },
-    { category: "science", text: "A day on Venus is longer than its year.", minutes: 1 },
-    { category: "mind", text: "Your brain uses around 20% of your body's energy.", minutes: 1 },
+    { category: "nature", text: "An octopus has three hearts.", minutes: 1, photo: "octopus" },
+    { category: "science", text: "A day on Venus is longer than its year.", minutes: 1, photo: "planet venus" },
+    { category: "mind", text: "Your brain uses around 20% of your body's energy.", minutes: 1, photo: "human brain" },
   ],
   topics: [
     { category: "nature", title: "A selection of Nature & Wildlife topics" },

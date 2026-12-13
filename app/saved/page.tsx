@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { ART } from "@/lib/content";
+import { Photo } from "../Photo";
 import { type Saved, category, chipStyle, getSaved, revote, useUser } from "@/lib/user";
 import PinMenu from "@/app/PinMenu";
 import { HeartIcon } from "@/app/icons";
@@ -58,7 +58,7 @@ export default function SavedFacts() {
                   </div>
                   <PinMenu items={[{ label: "Remove", icon: <HeartIcon />, on: () => { revote(s, 1, 1); setSaved(getSaved()); } }]} />
                 </div>
-                <img className="card-art" src={ART} alt="" style={{ height: (Math.floor(i / cols) + c) % 2 ? 140 : 259 }} />
+                <Photo className="card-art" q={s.text} img style={{ height: (Math.floor(i / cols) + c) % 2 ? 140 : 259 }} />
               </article>
             ))}
           </div>

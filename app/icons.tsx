@@ -31,13 +31,6 @@ export const LogOutIcon = ({ size = 14 }: { size?: number }) => (
   </svg>
 );
 
-export const CameraIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-    <path d="M1.333 12.667V6c0-.736.597-1.333 1.334-1.333H3c.42 0 .815-.198 1.067-.534l1.48-1.973A.4.4 0 0 1 5.867 2h4.266a.4.4 0 0 1 .32.16l1.48 1.973c.252.336.647.534 1.067.534h.333c.737 0 1.334.597 1.334 1.333v6.667c0 .736-.597 1.333-1.334 1.333H2.667a1.333 1.333 0 0 1-1.334-1.333z" />
-    <path d="M8 11.333a2.667 2.667 0 1 0 0-5.333 2.667 2.667 0 0 0 0 5.333z" />
-  </svg>
-);
-
 // Bottom nav (mobile only, hidden on desktop by CSS).
 const Nav = ({ d }: { d: string }) => (
   <svg className="nav-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>

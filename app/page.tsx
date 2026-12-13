@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ART, type Feed, discover } from "@/lib/content";
+import { Photo } from "./Photo";
 import { type Saved, category, chipStyle, getSaved, getTaste, useUser } from "@/lib/user";
 import Composer from "./Composer";
 import Tour from "./Tour";
@@ -75,7 +76,7 @@ export default function Home() {
                   <p className={`card-title${f ? "" : " skeleton"}`}>{f?.text ?? "Finding something new…"}</p>
                   {c && <span className="chip tag">{c.label}</span>}
                 </div>
-                <img className="card-art" src={ART} alt="" />
+                {f ? <Photo className="card-art" q={f.photo ?? f.text} img /> : <img className="card-art" src={ART} alt="" />}
                 {f && <Link className="btn btn-tertiary card-link" href={ask(f.text)}>How does that work? <span className="arrow" aria-hidden>→</span></Link>}
               </article>
             );
@@ -96,7 +97,7 @@ export default function Home() {
           <div className="topics">
             {saved.map((s, i) => (
               <Link key={s.text} href={ask(s.text)} className="topic" style={{ ...chipStyle(category(s.category)), "--i": i } as React.CSSProperties}>
-                <img src={ART} alt="" />
+                <Photo q={s.text} img credit={false} /> {/* inside a link: credit shows on the bigger cards */}
                 <span>
                   <strong>{s.title ?? s.text}</strong>
                   <span className="btn btn-tertiary">Read again <span className="arrow" aria-hidden>→</span></span>
