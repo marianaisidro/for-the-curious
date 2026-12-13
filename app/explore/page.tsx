@@ -13,12 +13,8 @@ import Tip from "@/app/Tip";
 
 type Fact = Feed["facts"][number];
 
-// First visit to Explore: how to save (and on mobile, how to read more). Shown once the first card is in.
-const TIP = [{ target: ".pin .pin-menu", title: "Save the ones you love", text: "Open ••• on a card to save it, or tell us it’s not for you." }];
-const TIP_MOBILE = [
-  { target: ".swipe-unit .card", title: "Save the ones you love", text: "Swipe right to save a fact, left to pass." },
-  { target: ".swipe-unit .swipe-caption", title: "Want to know more?", text: "Tap the card or scroll down to read more about it." },
-];
+// First visit to Explore: how to save, on the ••• of the first card (grid on desktop, stack on mobile). Shown once the first card is in.
+const TIP = [{ target: ".pin .pin-menu .icon-btn, .swipe-unit .pin-menu .icon-btn", title: "Save the ones you love", text: "Open ••• on a card to save it, or tell us it’s not for you." }];
 
 // Filters survive in-app navigation for 2 minutes after leaving Explore. A refresh clears them (module memory).
 const KEEP = 2 * 60 * 1000;
@@ -89,7 +85,7 @@ function ExploreFresh() {
         {error && <p className="small" role="alert">{error}</p>} {/* only after you click Load more */}
         <button className="btn" onClick={load}>Load more</button>
       </>)}
-      {mobile ? <Tip key="m" id="explore-mobile" steps={TIP_MOBILE} /> : <Tip key="d" id="explore" steps={TIP} />}
+      <Tip id="explore" steps={TIP} />
     </section>
   );
 }

@@ -11,7 +11,7 @@ import { HeartIcon } from "@/app/icons";
 import Tip from "@/app/Tip";
 
 // First chat: point at Save (desktop: next to the answer; mobile: the ••• menu). Shows once the answer is in.
-const CHAT_TIP = [{ target: ".ask-side .vote, .ask-menu", title: "Save this topic", text: "Like it? Save it and find it later in your account, under Saved facts." }];
+const CHAT_TIP = [{ target: ".ask-side .vote button:first-child, .ask-menu .icon-btn", title: "Save this topic", text: "Like it? Save it and find it later in your account, under Saved facts." }];
 
 const go = (q: string) => `/ask?q=${encodeURIComponent(q)}`;
 

@@ -21,9 +21,16 @@ export default function Tip({ id, steps }: { id: string; steps: Step[] }) {
   useEffect(() => {
     if (step < 0) return;
     setEl(undefined); setRect(null);
-    // Each pop-up takes a random category colour, never the same as the one before.
-    setColor((prev) => { const rest = CATEGORIES.filter((c) => c.color !== prev); return rest[Math.floor(Math.random() * rest.length)].color; });
-    const look = () => { const found = find(steps[step].target); if (found) { setEl(found); return true; } };
+    const look = () => {
+      const found = find(steps[step].target);
+      if (!found) return;
+      // A random category colour, never the one before nor the card's own (the target takes it too and must stand out).
+      const box = found.closest<HTMLElement>(".card")?.style;
+      const card = box && (box.getPropertyValue("--chip") || box.background);
+      setColor((prev) => { const rest = CATEGORIES.filter((c) => c.color !== prev && c.color !== card); return rest[Math.floor(Math.random() * rest.length)].color; });
+      setEl(found);
+      return true;
+    };
     if (look()) return;
     const t = setInterval(() => look() && clearInterval(t), 400);
     return () => clearInterval(t);
@@ -41,7 +48,14 @@ export default function Tip({ id, steps }: { id: string; steps: Step[] }) {
     return () => { ro.disconnect(); removeEventListener("resize", measure); removeEventListener("scroll", measure); };
   }, [el]);
 
-  const finish = () => { localStorage.setItem(key, "1"); setStep(-1); };
+  // The target takes the pop-up's colour, so it stands out.
+  useLayoutEffect(() => {
+    if (!el) return;
+    Object.assign(el.style, { background: color, borderRadius: "12px" });
+    return () => { el.style.background = ""; el.style.borderRadius = ""; };
+  }, [el, color]);
+
+  const finish = () => { localStorage.setItem(key, "1"); setStep(-1); setEl(undefined); };
   if (step < 0 || !rect) return null;
 
   const pad = 8;
