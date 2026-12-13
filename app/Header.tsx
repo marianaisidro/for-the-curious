@@ -46,11 +46,10 @@ export default function Header() {
           <img src="/logo.svg" alt="For the Curious" className={inApp ? "mark" : undefined} />
         </picture>
       </Link>
-      {/* Signed out: only the landing page shows the two entry points. */}
+      {/* Signed out: only the landing page shows the entry point. */}
       {!user && path === "/login" && (
         <div className="header-actions">
           <Link href="/signup" className="btn">Get started</Link>
-          <Link href="/signup" className="btn btn-secondary">Log in</Link>
         </div>
       )}
       {inApp && (

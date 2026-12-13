@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { CATEGORIES, safeNext, saveUser, shuffled, useChipScroll, usePageBg } from "@/lib/user";
+import { CATEGORIES, safeNext, saveUser, shuffled, useChipScroll, useMedia, usePageBg } from "@/lib/user";
 
 // One "Did you know" per category, in CATEGORIES order. Real, checked facts (same ones as the landing chats).
 const QUESTIONS = [
@@ -34,8 +34,9 @@ export default function SignUp() {
     const t = setTimeout(() => setSlide((slide + 1) % CATEGORIES.length), 5000);
     return () => clearTimeout(t);
   }, [slide]);
-  // The page takes the active category's colour (body fades between them, see globals.css).
-  usePageBg(slides[slide]?.c.id ?? "nature");
+  // The page takes the active category's colour (body fades between them, see globals.css). Mobile has no slider: nature.
+  // Not a CSS body:has(.signup) rule: Next keeps visited pages alive but hidden, so it would colour every page after.
+  usePageBg(useMedia("(max-width: 760px)") ? "nature" : slides[slide]?.c.id ?? "nature");
   // Typing effect: the question appears letter by letter; with reduced motion it shows at once.
   const q = slides[slide]?.q ?? "";
   const [typed, setTyped] = useState(0);

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 
 export { CATEGORIES, category, chipStyle, type CategoryId } from "./categories";
@@ -91,3 +91,9 @@ export function usePageBg(color: string) {
     return () => { document.body.style.background = ""; };
   }, [color]);
 }
+
+export const useMedia = (q: string) => useSyncExternalStore(
+  (cb) => { const m = matchMedia(q); m.addEventListener("change", cb); return () => m.removeEventListener("change", cb); },
+  () => matchMedia(q).matches,
+  () => false,
+);

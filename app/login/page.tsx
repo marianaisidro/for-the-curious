@@ -92,6 +92,12 @@ export default function Landing() {
     const t = setTimeout(() => setShown(shown + 1), shown ? 900 : 200);
     return () => clearTimeout(t);
   }, [shown, chat.length]);
+  // Mobile has no chat to wait for: the chips move on by themselves, in a loop (and can't be picked).
+  useEffect(() => {
+    if (!mobile || !demos.length) return;
+    const t = setTimeout(() => setDemo((demo + 1) % demos.length), 2500);
+    return () => clearTimeout(t);
+  }, [mobile, demo, demos.length]);
   useEffect(() => {
     if (!done) return;
     const t = setTimeout(() => pick((demo + 1) % demos.length), 3500);
@@ -101,21 +107,21 @@ export default function Landing() {
     <section className="page-pad">
       <title>{"For the Curious"}</title>
       <div className="promo" style={d && { "--accent": category(d.id).color } as React.CSSProperties}>
-        {/* Muted loop behind the dark overlay; with reduced motion it stays on the first frame. */}
+        {/* Muted loop behind the dark overlay, playing on every device. React doesn't put `muted` in the HTML,
+            and phones (iOS) only autoplay muted videos, so it's set again and started here. */}
         <video className="promo-video" src="/landing.mp4" poster="/landing-poster.jpg" muted loop playsInline aria-hidden
-          autoPlay ref={(v) => { if (v && matchMedia("(prefers-reduced-motion: reduce)").matches) v.pause(); }} />
+          autoPlay ref={(v) => { if (v) { v.muted = true; v.play().catch(() => {}); } }} />
         <div className="promo-copy">
           <div className="promo-head">
             <h1 className="promo-title">Fun Facts,<br />for the curious minds</h1>
-            <p className="promo-sub">Search and explore facts</p>
+            <p className="promo-sub">Search and explore facts about:</p>
             <div className="promo-actions desktop">
               <Link href="/signup" className="btn">Get started</Link>
-              <Link href="/signup" className="btn btn-secondary">Log in</Link>
             </div>
           </div>
           <div ref={chips} className="promo-chips" role="group" aria-label="Sample conversations">
             {demos.map((x, i) => (
-              <button key={x.id} className="chip" aria-pressed={i === demo} onClick={() => pick(i)}
+              <button key={x.id} className="chip" aria-pressed={i === demo} onClick={() => !mobile && pick(i)} tabIndex={mobile ? -1 : undefined}
                 style={{ "--c": category(x.id).color } as React.CSSProperties}>{category(x.id).label}</button>
             ))}
           </div>
@@ -130,7 +136,6 @@ export default function Landing() {
         {/* Same buttons: under the title on desktop, under the chat on mobile (Figma). */}
         <div className="promo-actions mobile">
           <Link href="/signup" className="btn">Get started</Link>
-          <Link href="/signup" className="btn btn-secondary">Log in</Link>
         </div>
       </div>
     </section>

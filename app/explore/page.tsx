@@ -1,10 +1,10 @@
 "use client";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { type Feed, lastBatch, nextBatch } from "@/lib/content";
 import { useRouter } from "next/navigation";
 import { Photo } from "../Photo";
 import Loader from "../Loader";
-import { CATEGORIES, type CategoryId, NUDGE, category, chipStyle, getTaste, isSaved, rate, revote, useUser } from "@/lib/user";
+import { CATEGORIES, type CategoryId, NUDGE, category, chipStyle, getTaste, isSaved, rate, revote, useMedia, useUser } from "@/lib/user";
 import PinMenu from "@/app/PinMenu";
 import More from "@/app/More";
 import Vote from "@/app/Vote";
@@ -23,12 +23,6 @@ const TIP_MOBILE = [
 // Filters survive in-app navigation for 2 minutes after leaving Explore. A refresh clears them (module memory).
 const KEEP = 2 * 60 * 1000;
 let lastFilter = { cats: [] as CategoryId[], leftAt: 0 };
-
-const useMedia = (q: string) => useSyncExternalStore(
-  (cb) => { const m = matchMedia(q); m.addEventListener("change", cb); return () => m.removeEventListener("change", cb); },
-  () => matchMedia(q).matches,
-  () => false,
-);
 
 // Next keeps visited pages alive (Activity), so coming back would show the same cards.
 // A new key on every link visit starts Explore fresh with new cards; back/forward still restores where you were.
@@ -131,7 +125,7 @@ function Grid({ facts, cats }: { facts: Fact[]; cats: CategoryId[] }) {
                     <p className="card-title">{f.text}</p>
                   </div>
                   <PinMenu items={[
-                    { label: voteOf(i) === 1 ? "Saved" : "Save", icon: <HeartIcon />, checked: voteOf(i) === 1, on: () => choose(i, 1) },
+                    { label: voteOf(i) === 1 ? "Discard" : "Save", icon: <HeartIcon />, checked: voteOf(i) === 1, on: () => choose(i, 1) },
                     { label: "Not for me", checked: voteOf(i) === -1, on: () => choose(i, -1) },
                   ]} />
                 </div>
@@ -194,6 +188,7 @@ function Stack({ facts, needMore, error }: { facts: Fact[]; needMore: () => void
   useEffect(() => { if (facts.length - pos < 2) needMore(); }, [pos, facts.length, needMore]);
 
   const top = facts[pos];
+  const [, rerender] = useState(0); // after Discard, so the menu shows Save again
   function fling(dir: 1 | -1) {
     if (!top || leaving) return;
     setLeaving(dir);
@@ -222,7 +217,9 @@ function Stack({ facts, needMore, error }: { facts: Fact[]; needMore: () => void
         onPointerCancel={() => { start.current = null; setDx(0); }}>
         <Card f={top}
           menu={<PinMenu items={[
-            { label: isSaved(top.text) ? "Saved" : "Save", icon: <HeartIcon />, checked: isSaved(top.text), on: () => fling(1) },
+            isSaved(top.text) // already saved: Discard unsaves it and the card stays
+              ? { label: "Discard", icon: <HeartIcon />, checked: true, on: () => { revote({ text: top.text, category: top.category }, 1, 1); rerender((n) => n + 1); } }
+              : { label: "Save", icon: <HeartIcon />, on: () => fling(1) },
             { label: "Not for me", on: () => fling(-1) },
           ]} />}
           // Keyboard alternative to swiping.

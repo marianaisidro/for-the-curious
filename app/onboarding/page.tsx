@@ -77,13 +77,13 @@ export default function Onboarding() {
           </div>
           <button className="btn btn-tertiary skip" onClick={finish}>Skip for now <span className="arrow" aria-hidden>→</span></button>
         </div>
-        {/* Three dots for the three questions; the welcome screen shares the first. */}
-        <nav className="dots" aria-label="Steps">
+        {/* Three dots for the three questions; none on the welcome screen. */}
+        {step > 0 && <nav className="dots" aria-label="Steps">
           {[1, 2, 3].map((d) => (
-            <button key={d} aria-label={`Step ${d} of 3`} aria-current={Math.max(step, 1) === d ? "step" : undefined}
+            <button key={d} aria-label={`Step ${d} of 3`} aria-current={step === d ? "step" : undefined}
               onClick={() => setStep(d)} />
           ))}
-        </nav>
+        </nav>}
       </section>
     );
   }

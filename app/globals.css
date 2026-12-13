@@ -3,6 +3,7 @@
   --headings: #361415;
   --body: #6d3639;
   --bg: #fffbf3;
+  --pop-shadow: 0 2px 6px #3614150a, 0 12px 32px #3614151a, 0 32px 72px #36141514; /* pop-ups: soft, blurred, light */
   --white: #ffffff;
   --hover-stroke: #3614151a; /* 10% */
   --muted: #666963;
@@ -124,7 +125,7 @@ a.chip:hover, button.chip:hover { background: var(--chip-hover, var(--bg-hover))
 .icon-btn { width: 40px; height: 40px; border-radius: 8px; display: grid; place-items: center; color: var(--headings); }
 .icon-btn:hover, .icon-btn[aria-expanded="true"] { background: var(--bg); border-radius: 12px; }
 .menu { position: absolute; right: 0; top: 44px; z-index: 30; width: 160px; padding: 6px; border-radius: 12px; background: var(--bg);
-  filter: drop-shadow(0 8px 16px #36141533); display: flex; flex-direction: column; }
+  box-shadow: var(--pop-shadow); display: flex; flex-direction: column; }
 .menu button, .menu a, .menu-item { display: flex; align-items: center; gap: 6px; text-align: left; padding: 10px 12px; border-radius: 8px; font-size: 14px; line-height: normal; color: var(--headings); }
 .menu button:hover, .menu a:hover, .menu button:focus-visible, .menu a:focus-visible, .menu-item:hover { background: var(--history); }
 .vote .menu-item[aria-pressed="true"] { background: color-mix(in srgb, var(--headings) 15%, transparent); } /* picked: darker tint of whatever is behind */
@@ -141,6 +142,9 @@ a.chip:hover, button.chip:hover { background: var(--chip-hover, var(--bg-hover))
   isolation: isolate; background: var(--headings) url(/landing-poster.jpg) center / cover no-repeat; }
 /* Video at the back, the 30% dark overlay over it, the content on top. */
 .promo-video { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+/* iPhone in Low Power Mode blocks autoplay and draws a big play button over the poster: hide it, the poster stays. */
+.promo-video::-webkit-media-controls, .promo-video::-webkit-media-controls-start-playback-button,
+.promo-video::-webkit-media-controls-overlay-play-button { display: none !important; -webkit-appearance: none; }
 .promo::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #0000004d; }
 .promo-copy { flex: 1; min-width: 0; height: 100%; padding: 52px 0; display: flex; flex-direction: column; justify-content: space-between; }
 .promo-title { font-family: var(--font-serif), serif; font-weight: 400; font-size: 92px; line-height: 0.9; letter-spacing: -1.4px; color: var(--bg); }
@@ -281,10 +285,11 @@ a.chip:hover, button.chip:hover { background: var(--chip-hover, var(--bg-hover))
 /* Explore desktop: fact modal (Figma "Fact Modal": 848 wide, 837 tall, top 92) */
 /* Height follows the content, up to 837px; always centred on screen. */
 .fact-modal { --modal: var(--bg); background: var(--bg); /* Figma: off-white; the topic colour is on the chip and your questions */ width: min(848px, calc(100vw - 48px)); max-width: none; height: fit-content; max-height: min(837px, calc(100vh - 48px)); margin: auto;
-  padding: 0; border: 0; border-radius: 20px; color: var(--headings); }
+  padding: 0; border: 0; border-radius: 20px; color: var(--headings); box-shadow: var(--pop-shadow); }
 .fact-modal::backdrop { background: #36141540; backdrop-filter: blur(4px); }
 .fact-modal-body { max-height: min(837px, calc(100vh - 48px)); padding: 24px; display: flex; flex-direction: column; }
 .modal-art { flex: none; height: 150px; border-radius: 16px; background-size: cover; background-position: center; padding: 18px; display: flex; justify-content: flex-end; align-items: flex-start; }
+.modal-art.no-photo { height: auto; padding: 0; } /* no photo: just the close button, on the right */
 .modal-close { background: var(--bg); border-radius: 8px; }
 .modal-close:hover { background: color-mix(in srgb, var(--bg) 90%, var(--headings)); }
 .fact-modal .menu-item:hover { background: color-mix(in srgb, var(--modal) 85%, var(--headings)); }
@@ -319,7 +324,7 @@ body:has(.fact-modal[open]) { overflow: hidden; }
 /* First-time tips (app/Tip.tsx) */
 .tour { position: fixed; inset: 0; z-index: 100; }
 .tour-dim { position: fixed; inset: 0; background: rgba(54, 20, 21, 0.2); backdrop-filter: blur(4px); }
-.tour-tip { position: fixed; width: 320px; background: var(--bg); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 8px 32px rgba(54, 20, 21, 0.25); }
+.tour-tip { position: fixed; width: 320px; background: var(--bg); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--pop-shadow); }
 .tour-tip strong { font-size: 18px; }
 .tour-tip p { font-size: 14px; color: var(--body); }
 .tour-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
@@ -367,14 +372,15 @@ body:has(.fact-modal[open]) { overflow: hidden; }
   .header { padding: 24px 16px; }
   .header .logo .mark { height: 36px; }
   .header-end { width: auto; }
-  .header-actions .btn-secondary { display: none; } /* Figma: only "Get started" fits next to the logo */
   .nav a { padding: 6px; font-size: 15px; line-height: 15px; }
   .h1 { font-size: 30px; line-height: 36px; letter-spacing: -0.6px; }
   .hero { padding: 48px 24px; }
   .section { padding: 40px 16px 64px; }
   .page-pad { padding: 24px 16px; }
   .composer.tall { min-height: 160px; } /* Figma Home: the field is 160px tall, text at the bottom */
-  .composer.tall textarea { padding-top: 41px; } /* at least 48px of empty field above the text once it grows */
+  /* At least 48px of empty field above the text once it grows. Room for 2 lines even where the browser
+     can't size a field to its text (field-sizing), so the example question is never cut. */
+  .composer.tall textarea { padding-top: 41px; min-height: calc(41px + 2 * 19px + 6px); }
   .card-title { font-size: 22px; line-height: 26px; }
 
   .footer { padding: 48px 16px 40px; }
@@ -391,7 +397,8 @@ body:has(.fact-modal[open]) { overflow: hidden; }
   /* Chips in one row that scrolls sideways; the chat keeps a fixed window, newest bubble at the bottom. */
   .promo-title { text-align: center; }
   /* Row runs to the card's edges (no side padding); the picked chip always scrolls to the first spot. */
-  .promo-chips { position: relative; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
+  /* The chips rotate on their own (app/login/page.tsx): no scrolling or tapping by hand. */
+  .promo-chips { position: relative; flex-wrap: nowrap; overflow-x: hidden; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; pointer-events: none; }
   .promo-chips .chip { flex: none; }
   .promo-chips::after { content: ""; flex: none; width: calc(100% - 120px); } /* room so the last chips can reach the first spot too */
   .promo-chat { display: none; } /* Figma mobile: categories only, no sample chat */
@@ -400,7 +407,6 @@ body:has(.fact-modal[open]) { overflow: hidden; }
   .promo-sub { display: block; font-size: 16px; line-height: 20px; color: var(--bg); text-align: center; }
 
   /* Figma mobile: no slider, just the form on the Nature colour. */
-  body:has(.signup) { background: var(--nature) !important; }
   .signup { height: 585px; }
   .signup-art { display: none; }
   .signup-form { padding: 0; }

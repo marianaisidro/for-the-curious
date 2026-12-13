@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { type Feed, HOME_FRESH, discover } from "@/lib/content";
+import { type Feed, HOME_FRESH, discover, prefetchBatch } from "@/lib/content";
 import { Photo } from "./Photo";
 import Loader from "./Loader";
 import { type Saved, category, chipStyle, getSaved, getTaste, useUser } from "@/lib/user";
@@ -21,7 +21,10 @@ export default function Home() {
     if (!user) return;
     setSaved(getSaved().slice(0, 4)); // newest first
     let live = true;
-    const get = () => discover(user.interests, getTaste()).then((f) => live && setFeed(f));
+    const get = () => discover(user.interests, getTaste()).then((f) => {
+      if (live) setFeed(f);
+      prefetchBatch(user.interests, getTaste()); // Explore's first cards, ready before you open it
+    });
     get();
     const timer = setInterval(get, HOME_FRESH); // staying on Home also gets a new feed
     return () => { live = false; clearInterval(timer); };

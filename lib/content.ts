@@ -1,9 +1,6 @@
 import type { CategoryId } from "./categories";
 import { getUser } from "./user";
 
-// Placeholder art, shown until a card's Unsplash photo loads (app/Photo.tsx) or when there is none.
-export const ART = "/octopus.jpg";
-
 export type Feed = {
   facts: { category: CategoryId; text: string; minutes: number; photo?: string }[]; // photo = Unsplash search
   topics: { category: CategoryId; title: string }[];
@@ -79,9 +76,25 @@ export function discover(interests: CategoryId[], taste: object): Promise<Feed> 
 
 // Explore: the next batch of 6 facts. Throws so the page can offer a retry.
 // Each good batch is kept per person, so a failed first batch can show your last one instead (lastBatch).
+// The AI takes a few seconds, so the batch after this one is asked for in the background (also from Home):
+// opening Explore or asking for more shows it at once. ponytail: in memory only, a refresh waits once.
 const batchKey = () => `ftc-last-explore:${getUser()?.name ?? ""}`;
-export const nextBatch = (interests: CategoryId[], taste: object) => fetchFeed({ kind: "feed", interests, taste })
-  .then((f) => { localStorage.setItem(batchKey(), JSON.stringify(f)); return f; });
+let ahead: Promise<Feed> | null = null;
+export function prefetchBatch(interests: CategoryId[], taste: object) {
+  if (ahead) return;
+  const p = fetchFeed({ kind: "feed", interests, taste });
+  ahead = p;
+  p.catch(() => { if (ahead === p) ahead = null; }); // failed: the next visit simply asks again
+}
+export function nextBatch(interests: CategoryId[], taste: object): Promise<Feed> {
+  const now = ahead ?? fetchFeed({ kind: "feed", interests, taste });
+  ahead = null;
+  return now.then((f) => {
+    localStorage.setItem(batchKey(), JSON.stringify(f));
+    prefetchBatch(interests, taste);
+    return f;
+  });
+}
 export const lastBatch = (): Feed | null => JSON.parse(localStorage.getItem(batchKey()) ?? "null");
 
 export type Answer = { category?: CategoryId; topic?: string; title?: string; text: string; options?: string[]; sources: { title: string; url: string }[] };

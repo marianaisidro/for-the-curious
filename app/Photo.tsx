@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useState } from "react";
-import { ART } from "@/lib/content";
 
 type Pic = { url: string; name: string; profile: string; unsplash: string } | null;
 
@@ -11,16 +10,18 @@ const find = (q: string) => {
   return cache.get(q)!;
 };
 
-// The fact's photo from Unsplash (placeholder until it loads or if there is none), with the photographer's credit.
+// The fact's photo from Unsplash, with the photographer's credit. Empty space while it loads; no photo = no space
+// (only what sits on top of it, like the modal's close button, stays).
 // img: keeps the photo's own height (cards without a set height). credit=false only where the photo sits inside a link.
 export function Photo({ q, className, style, img, credit = true, children }:
   { q: string; className?: string; style?: React.CSSProperties; img?: boolean; credit?: boolean; children?: React.ReactNode }) {
-  const [pic, setPic] = useState<Pic>(null);
+  const [pic, setPic] = useState<Pic | undefined>(); // undefined = still loading, null = there is none
   useEffect(() => { let on = true; find(q).then((p) => on && setPic(p)); return () => { on = false; }; }, [q]);
-  const src = pic?.url ?? ART;
+  const src = pic?.url;
+  if (pic === null) return children ? <div className={`${className ?? ""} no-photo`}>{children}</div> : null;
   return (
-    <div className={`photo ${className ?? ""}`} style={{ ...style, backgroundImage: `url(${src})` }}>
-      {img && <img src={src} alt="" />}
+    <div className={`photo ${className ?? ""}`} style={{ ...style, backgroundImage: src && `url(${src})` }}>
+      {img && src && <img src={src} alt="" />}
       {children}
       {pic && credit && (
         <span className="photo-credit">

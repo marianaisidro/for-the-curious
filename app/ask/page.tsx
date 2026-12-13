@@ -51,7 +51,7 @@ function Chat({ q }: { q: string }) {
         </button>
         {/* Mobile: Save / Not for me move into a ••• menu next to Back. */}
         {cat && <div className="ask-menu"><PinMenu items={[
-          { label: vote === 1 ? "Saved" : "Save", icon: <HeartIcon />, checked: vote === 1, on: () => pick(1) },
+          { label: vote === 1 ? "Discard" : "Save", icon: <HeartIcon />, checked: vote === 1, on: () => pick(1) },
           { label: "Not for me", checked: vote === -1, on: () => pick(-1) },
         ]} /></div>}
       </div>
