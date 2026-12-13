@@ -24,8 +24,8 @@ Uma app que entrega curiosidade em doses pequenas e escolhidas para ti:
 
 | Página | O que faz |
 | --- | --- |
-| **Landing** | Apresenta a app com conversas de exemplo que se escrevem sozinhas, sobre um vídeo de fundo. |
-| **Sign up + onboarding** | Pede o nome e faz três perguntas rápidas: temas de interesse, estilo de leitura e quando lês. |
+| **Landing** | Apresenta a app com conversas de exemplo que se escrevem sozinhas, sobre um vídeo de fundo. No telemóvel, os temas vão rodando sozinhos. |
+| **Sign up + onboarding** | Pede o nome e faz três perguntas rápidas: estilo de leitura, temas de interesse e quando lês. |
 | **Home** | "Picked for you today": factos escolhidos para os teus interesses, sugestões de perguntas e uma caixa para perguntares o que quiseres. |
 | **Explore** | Grelha de factos com filtros por categoria. No telemóvel, deslizas para a direita para guardar e para a esquerda para passar. |
 | **Ask** | Resposta curta a qualquer pergunta, com título e categoria, e conversa de seguimento ("How does that work?"). |
@@ -39,7 +39,8 @@ Uma app que entrega curiosidade em doses pequenas e escolhidas para ti:
 
 ## IA, fiabilidade e transparência
 
-- O texto é gerado pelo **Google Gemini**. As respostas mostram que foram geradas por IA ("AI-generated").
+- O texto é gerado pelo **Google Gemini**. Se o Gemini estiver sem quota ou em baixo, a app usa a **Groq** (modelo `openai/gpt-oss-120b`) como alternativa, com as mesmas instruções.
+- As respostas mostram que foram geradas por IA ("AI-generated").
 - As instruções dadas à IA pedem apenas factos bem estabelecidos, nada inventado, e que evite curiosidades populares já desmentidas.
 - As respostas podem incluir **fontes** (Google Search grounding). Esta opção está desligada por defeito, porque gasta mais quota da API.
 - As fotos dos cartões vêm do **Unsplash** e cada imagem credita o fotógrafo, como o Unsplash exige.
@@ -48,11 +49,11 @@ Uma app que entrega curiosidade em doses pequenas e escolhidas para ti:
 
 - Nesta versão as contas são uma demonstração: o nome, os interesses, os favoritos e os gostos ficam **apenas no teu browser** (localStorage). Nada disto é enviado para um servidor ou base de dados.
 - A app **não pede email nem password**.
-- As chaves das APIs (Gemini e Unsplash) ficam só no servidor. Nunca chegam ao browser nem estão neste repositório.
+- As chaves das APIs (Gemini, Groq e Unsplash) ficam só no servidor. Nunca chegam ao browser nem estão neste repositório.
 
 ## Limitações conhecidas
 
-- **Quota gratuita do Gemini:** quando o limite acaba, a app mostra "Too many questions right now" até a quota renovar.
+- **Quotas gratuitas:** quando o Gemini chega ao limite, a app passa para a Groq. Só se as duas estiverem sem quota é que mostra "Too many questions right now".
 - **Feed** (factos guardados pelos teus amigos): ainda não existe, a página diz "Coming soon".
 - **Scan** (fotografar um objeto e aprender sobre ele): ficou fora deste MVP.
 - Os dados ficam num só browser e não passam para outro dispositivo.
@@ -78,7 +79,8 @@ Variáveis opcionais no `.env.local`:
 
 | Variável | Para que serve |
 | --- | --- |
-| `UNSPLASH_ACCESS_KEY` | Fotos do Unsplash nos cartões. Sem ela, os cartões usam uma imagem por defeito. |
+| `GROQ_API_KEY` | Alternativa quando o Gemini está sem quota ou em baixo. Sem ela, a app usa só o Gemini. |
+| `UNSPLASH_ACCESS_KEY` | Fotos do Unsplash nos cartões. Sem ela, os cartões aparecem sem foto. |
 | `AI_OFF=1` | Usa textos de exemplo em vez do Gemini, sem gastar pedidos. |
 | `GEMINI_SEARCH=1` | Adiciona fontes do Google Search às respostas. Gasta mais quota. |
 
@@ -87,15 +89,15 @@ Variáveis opcionais no `.env.local`:
 - **Next.js 16** (App Router), **React 19** e TypeScript. CSS simples num só ficheiro (`app/globals.css`).
 - **Sem base de dados:** o estado do utilizador vive no localStorage do browser.
 - **Rotas de servidor**, que guardam as chaves e falam com as APIs:
-  - `app/api/discover`: factos, tópicos e sugestões personalizados (Gemini);
-  - `app/api/ask`: respostas e conversa de seguimento (Gemini);
+  - `app/api/discover`: factos, tópicos e sugestões personalizados (Gemini, com a Groq como alternativa);
+  - `app/api/ask`: respostas e conversa de seguimento (Gemini, com a Groq como alternativa);
   - `app/api/photo/[q]`: procura uma foto no Unsplash, com cache.
 - **Alojamento:** Netlify, com deploy automático a cada push para `main`.
 
 ```
 app/          páginas (Home, Explore, Ask, Saved, login, signup, onboarding) e componentes
-app/api/      rotas de servidor (Gemini e Unsplash)
-lib/          conteúdos, categorias, utilizador e cliente do Gemini
+app/api/      rotas de servidor (Gemini, Groq e Unsplash)
+lib/          conteúdos, categorias, utilizador e clientes do Gemini e da Groq
 public/       logótipo, imagens de fundo e vídeo da landing
 ```
 
