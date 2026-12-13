@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { type Answer, askQuestion } from "@/lib/content";
+import { type Answer, type Turn, askQuestion } from "@/lib/content";
 import { type CategoryId, NUDGE, rate } from "@/lib/user";
 import { category } from "@/lib/categories";
 import Composer from "./Composer";
@@ -17,7 +17,7 @@ export default function More({ f, eager, asked: showQ, onFirst }: {
   const [turns, setTurns] = useState<{ q?: string; a?: Answer; error?: string }[]>([showQ ? { q: f.text } : {}]);
   const opened = useRef("");
   const asked = useRef(false); // asking counts once per topic, however long the chat gets
-  const answer = (i: number, question: string) => askQuestion(question).then(
+  const answer = (i: number, question: string, history?: Turn[]) => askQuestion(question, history).then(
     (a) => { setTurns((t) => t.map((x, j) => (j === i ? { ...x, a } : x))); if (i === 0) onFirst?.(a); },
     (e: Error) => setTurns((t) => t.map((x, j) => (j === i ? { ...x, error: e.message } : x))),
   );
@@ -47,7 +47,9 @@ export default function More({ f, eager, asked: showQ, onFirst }: {
     const cat = f.category ?? turns[0].a?.category;
     if (cat && !asked.current) { asked.current = true; rate(cat, NUDGE.ask); }
     setTurns((t) => [...t, { q }]);
-    answer(turns.length, `${q}\n\n(Follow-up about: "${f.text}")`);
+    // The chat so far (answered turns only); the first turn's question is the fact itself.
+    const history = turns.flatMap((t) => (t.a ? [{ q: t.q ?? f.text, a: t.a.text }] : [])).slice(-10);
+    answer(turns.length, q, history);
   }
 
   const topic = f.category ?? turns[0].a?.category; // your questions take the topic's colour

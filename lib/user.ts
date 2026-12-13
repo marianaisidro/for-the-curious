@@ -67,6 +67,21 @@ export function revote(item: Saved, prev: 1 | -1 | undefined, v: 1 | -1) {
 
 // Full-page colour (onboarding steps, Feed): the whole page, footer included. An effect, not CSS :has(),
 // because Next keeps the previous page in the DOM (hidden) for a while after navigating.
+// A shuffled copy (Fisher–Yates). Landing and sign up show the categories in a new order on every visit.
+export function shuffled<T>(list: readonly T[]): T[] {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+// Chip rows on the landing and sign up: the picked chip slides to the first spot (mobile: the row scrolls; desktop: nothing to scroll).
+export function useChipScroll(row: React.RefObject<HTMLElement | null>, picked: number) {
+  useEffect(() => {
+    const el = row.current, chip = el?.children[picked] as HTMLElement | undefined;
+    if (el && chip) el.scrollTo({ left: chip.offsetLeft - parseFloat(getComputedStyle(el).paddingLeft), behavior: "smooth" });
+  }, [row, picked]);
+}
+
 export function usePageBg(color: string) {
   useEffect(() => {
     document.body.style.background = `var(--${color})`;

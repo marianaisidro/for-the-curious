@@ -71,16 +71,22 @@ export default function Onboarding() {
               <p className="sub">{s.sub}</p>
             </div>
             {s.body}
-            <button key={step} className="btn" autoFocus={step > 0} disabled={s.need} onClick={s.go}>
-              {s.cta} <span className="arrow" aria-hidden>→</span>
-            </button>
+            <div className="onboarding-actions">
+              {step > 0 && <button className="btn btn-secondary" onClick={() => setStep(step - 1)}><span className="arrow" aria-hidden>←</span> Back</button>}
+              <button key={step} className="btn" autoFocus={step > 0} disabled={s.need} onClick={s.go}>
+                {s.cta} <span className="arrow" aria-hidden>→</span>
+              </button>
+            </div>
           </div>
           <button className="btn btn-tertiary skip" onClick={finish}>Skip for now <span className="arrow" aria-hidden>→</span></button>
         </div>
-        {/* Three dots for the three questions; the welcome screen shares the first. */}
-        <div className="dots" aria-label={`Step ${Math.max(step, 1)} of 3`}>
-          {[1, 2, 3].map((d) => <i key={d} className={Math.max(step, 1) === d ? "on" : ""} />)}
-        </div>
+        {/* Three dots for the three questions; the welcome screen shares the first. Topics are needed before step 3. */}
+        <nav className="dots" aria-label="Steps">
+          {[1, 2, 3].map((d) => (
+            <button key={d} aria-label={`Step ${d} of 3`} aria-current={Math.max(step, 1) === d ? "step" : undefined}
+              disabled={d === 3 && !picked.length} onClick={() => setStep(d)} />
+          ))}
+        </nav>
       </section>
     );
   }
@@ -114,11 +120,13 @@ export default function Onboarding() {
         <p className="sub">So your facts fit your day.</p>
         {single(WHEN, when, setWhen)}
       </div>
-      {/* Always takes its space so Log out never jumps; hidden (and unfocusable) until something changes. */}
-      <button className="btn" style={changed ? undefined : { visibility: "hidden" }} disabled={!picked.length} onClick={save}>
-        {picked.length ? "Save changes" : "Pick at least one topic"}
-      </button>
-      <button className="btn btn-tertiary" onClick={() => { logout(); router.push("/login"); }}><LogOutIcon />Log out</button>
+      {/* Save shows up only once something changed; Log out sits close under the questions. */}
+      <div className="profile-actions">
+        {changed && <button className="btn" disabled={!picked.length} onClick={save}>
+          {picked.length ? "Save changes" : "Pick at least one topic"}
+        </button>}
+        <button className="btn btn-tertiary" onClick={() => { logout(); router.push("/login"); }}><LogOutIcon />Log out</button>
+      </div>
     </section>
   );
 }

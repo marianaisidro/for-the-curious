@@ -107,7 +107,7 @@ export default function Home() {
         </section>
       )}
 
-      {feed && <Tour />}
+      <Tour />
     </>
   );
 }

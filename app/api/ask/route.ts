@@ -9,12 +9,17 @@ Open with the most surprising or interesting point, then explain simply.
 Be accurate. Never invent facts, names, numbers or sources. If something is uncertain or debated, say so.
 Start with a line "Category: <one of ${IDS.join(", ")}>" for the closest topic,
 then a line "Topic: <2 to 6 words naming what the question is about>".
-If a short title helps, put it alone on the next line as "Title: <up to 6 words>", then the answer.`;
+If a short title helps, put it alone on the next line as "Title: <up to 6 words>", then the answer.
+In a follow-up, answer the latest question itself, directly. Earlier messages are only context: do not repeat or retell them.`;
 
 export async function POST(req: Request) {
-  const { q } = await req.json().catch(() => ({}));
+  const { q, history = [] } = await req.json().catch(() => ({}));
   if (typeof q !== "string" || !q.trim() || q.length > 500)
     return Response.json({ error: "Please ask a question (up to 500 characters)." }, { status: 400 });
+  // Earlier turns of the same chat: a few short question/answer pairs, nothing else.
+  const okHistory = Array.isArray(history) && history.length <= 10 && history.every((h) =>
+    typeof h?.q === "string" && typeof h?.a === "string" && h.q.length <= 500 && h.a.length <= 3000);
+  if (!okHistory) return Response.json({ error: "Something went wrong. Please try again." }, { status: 400 });
   if (AI_OFF) return Response.json({
     category: "nature", // placeholder, so the ••• menu can be tried in design mode
     topic: "A placeholder topic",
@@ -25,7 +30,10 @@ export async function POST(req: Request) {
   try {
     const { text, sources } = await gemini({
       systemInstruction: { parts: [{ text: SYSTEM }] },
-      contents: [{ parts: [{ text: q }] }],
+      contents: [
+        ...history.flatMap((h: { q: string; a: string }) => [{ role: "user", parts: [{ text: h.q }] }, { role: "model", parts: [{ text: h.a }] }]),
+        { role: "user", parts: [{ text: q }] },
+      ],
       // Google Search grounding gives real sources but isn't in the free quota. Set GEMINI_SEARCH=1 once billing is on.
       ...(process.env.GEMINI_SEARCH === "1" && { tools: [{ google_search: {} }] }),
     });

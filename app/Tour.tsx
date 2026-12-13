@@ -26,11 +26,17 @@ export default function Tour() {
     const el = document.querySelector(`[data-tour="${STEPS[step].target}"]`);
     if (!el) return setStep((s) => s + 1 < STEPS.length ? s + 1 : -1); // missing target → skip it
     const measure = () => setRect(el.getBoundingClientRect());
-    el.scrollIntoView({ block: "center", behavior: "instant" });
+    // Too tall to centre with the tip beside it → bring its top near the top of the screen instead.
+    const r = el.getBoundingClientRect();
+    if (r.height > innerHeight - 240) scrollTo({ top: scrollY + r.top - 80, behavior: "instant" });
+    else el.scrollIntoView({ block: "center", behavior: "instant" });
     measure();
+    // The page fills in after the tour starts (AI content), so follow size and layout changes too.
+    const ro = new ResizeObserver(measure);
+    ro.observe(el); ro.observe(document.body);
     addEventListener("resize", measure);
     addEventListener("scroll", measure);
-    return () => { removeEventListener("resize", measure); removeEventListener("scroll", measure); };
+    return () => { ro.disconnect(); removeEventListener("resize", measure); removeEventListener("scroll", measure); };
   }, [step]);
 
   const finish = () => { localStorage.setItem(KEY, "1"); setStep(-1); };
@@ -38,6 +44,7 @@ export default function Tour() {
 
   const pad = 8;
   const below = rect.bottom + 180 < innerHeight;
+  const above = rect.top - 180 > 0;
   const left = Math.min(Math.max(16, rect.left + rect.width / 2 - 160), innerWidth - 336);
   const last = step === STEPS.length - 1;
 
@@ -46,7 +53,7 @@ export default function Tour() {
       {/* Blurred dim with a rounded hole cut out over the target (Figma: #361415 20%, background blur 8). */}
       <div className="tour-dim" style={{ clipPath: `path(evenodd, "M0 0H${innerWidth}V${innerHeight}H0Z ${hole(rect.left - pad, rect.top - pad, rect.width + pad * 2, rect.height + pad * 2, 16)}")` }} />
       <div role="dialog" aria-labelledby="tour-title" className="tour-tip"
-        style={below ? { top: rect.bottom + pad + 12, left } : { bottom: innerHeight - rect.top + pad + 12, left }}>
+        style={below ? { top: rect.bottom + pad + 12, left } : above ? { bottom: innerHeight - rect.top + pad + 12, left } : { bottom: 16, left }}>
         <span className="small">{step + 1} of {STEPS.length}</span>
         <strong id="tour-title">{STEPS[step].title}</strong>
         <p>{STEPS[step].text}</p>

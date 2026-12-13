@@ -65,19 +65,23 @@ export const nextBatch = (interests: CategoryId[], taste: object) => fetchFeed({
 
 export type Answer = { category?: CategoryId; topic?: string; title?: string; text: string; sources: { title: string; url: string }[] };
 
-// Same question = one request (saves quota on re-renders and going back). Failed ones can be retried.
+// Earlier questions and answers of the same chat, so a follow-up is answered in context.
+export type Turn = { q: string; a: string };
+
+// Same question in the same chat = one request (saves quota on re-renders and going back). Failed ones can be retried.
 const asked = new Map<string, Promise<Answer>>();
-export function askQuestion(question: string): Promise<Answer> {
-  if (!asked.has(question)) asked.set(question, ask(question).catch((e) => { asked.delete(question); throw e; }));
-  return asked.get(question)!;
+export function askQuestion(question: string, history: Turn[] = []): Promise<Answer> {
+  const key = JSON.stringify([history, question]);
+  if (!asked.has(key)) asked.set(key, ask(question, history).catch((e) => { asked.delete(key); throw e; }));
+  return asked.get(key)!;
 }
 
 // Calls our own server route (app/api/ask/route.ts), which talks to Gemini.
-async function ask(question: string): Promise<Answer> {
+async function ask(question: string, history: Turn[]): Promise<Answer> {
   const res = await fetch("/api/ask", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ q: question }),
+    body: JSON.stringify({ q: question, history }),
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error ?? "Something went wrong. Please try again.");

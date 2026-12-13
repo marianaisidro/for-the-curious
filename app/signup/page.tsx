@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { CATEGORIES, safeNext, saveUser } from "@/lib/user";
+import { useEffect, useRef, useState } from "react";
+import { CATEGORIES, safeNext, saveUser, shuffled, useChipScroll } from "@/lib/user";
 
 // One "Did you know" per category, in CATEGORIES order. Real, checked facts (same ones as the landing chats).
 const QUESTIONS = [
@@ -20,6 +20,11 @@ export default function SignUp() {
   const router = useRouter();
   const [name, setName] = useState("");
   const [slide, setSlide] = useState(0);
+  // New random order on every visit; set after mount (random on the server would not match the browser).
+  const [slides, setSlides] = useState<{ c: (typeof CATEGORIES)[number]; q: string }[]>([]);
+  useEffect(() => setSlides(shuffled(CATEGORIES.map((c, i) => ({ c, q: QUESTIONS[i] })))), []);
+  const chips = useRef<HTMLDivElement>(null);
+  useChipScroll(chips, slide);
   // Moves to the next category every 4s; clicking a chip restarts the timer from there.
   useEffect(() => {
     const t = setTimeout(() => setSlide((slide + 1) % CATEGORIES.length), 4000);
@@ -40,9 +45,9 @@ export default function SignUp() {
       <title>{"Sign up · For the Curious"}</title>
       <div className="signup-art">
         {/* ponytail: one photo for every slide until the Gemini images arrive */}
-        <p key={slide} className="signup-title" aria-live="polite">{QUESTIONS[slide]}</p>
-        <div className="promo-chips" role="group" aria-label="Topics">
-          {CATEGORIES.map((c, i) => (
+        <p key={slide + (slides[slide]?.q ?? "")} className="signup-title" aria-live="polite">{slides[slide]?.q}</p>
+        <div ref={chips} className="promo-chips" role="group" aria-label="Topics">
+          {slides.map(({ c }, i) => (
             <button key={c.id} type="button" className="chip" aria-pressed={i === slide} onClick={() => setSlide(i)}
               style={{ "--c": c.color } as React.CSSProperties}>{c.label}</button>
           ))}

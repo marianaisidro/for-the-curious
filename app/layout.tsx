@@ -23,7 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <img src="/logo.svg" alt="For the Curious" />
             <p>Fun facts and honest answers for people who never stopped asking why.</p>
           </div>
-          <small>© 2026 Mariana · A Vibe Coding project</small>
+          <small>© 2026 A Vibe Coding project</small>
         </footer>
         <Trail />
       </body>

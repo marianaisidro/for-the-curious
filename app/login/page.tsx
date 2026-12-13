@@ -1,6 +1,7 @@
 "use client";
-import { useEffect, useState } from "react";
-import { category } from "@/lib/user";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { category, shuffled, useChipScroll } from "@/lib/user";
 import type { CategoryId } from "@/lib/categories";
 
 // Landing (signed out): photo, headline and a sample chat that plays itself out.
@@ -70,33 +71,63 @@ const DEMOS: { id: CategoryId; chat: [me: boolean, text: string][] }[] = [
 export default function Landing() {
   const [demo, setDemo] = useState(0);
   const [done, setDone] = useState(false); // last bubble has appeared
-  const d = DEMOS[demo];
-  const pick = (i: number) => { setDone(false); setDemo(i); };
+  const [shown, setShown] = useState(0); // bubbles let in so far; the rest wait (on mobile they take no space yet)
+  const [mobile, setMobile] = useState(false); // mobile shows only the first question and answer
+  useEffect(() => {
+    const m = matchMedia("(max-width: 760px)");
+    setMobile(m.matches);
+    m.onchange = (e) => setMobile(e.matches);
+  }, []);
+  // New random order on every visit; set after mount (random on the server would not match the browser).
+  const [demos, setDemos] = useState<typeof DEMOS>([]);
+  useEffect(() => setDemos(shuffled(DEMOS)), []);
+  const d = demos[demo] as (typeof DEMOS)[number] | undefined;
+  const chat = !d ? [] : mobile ? d.chat.slice(0, 2) : d.chat;
+  const pick = (i: number) => { setDone(false); setShown(0); setDemo(i); };
+  const chips = useRef<HTMLDivElement>(null);
+  useChipScroll(chips, demo);
+  useEffect(() => {
+    if (shown >= chat.length) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return setShown(chat.length);
+    const t = setTimeout(() => setShown(shown + 1), shown ? 900 : 200);
+    return () => clearTimeout(t);
+  }, [shown, chat.length]);
   useEffect(() => {
     if (!done) return;
-    const t = setTimeout(() => pick((demo + 1) % DEMOS.length), 3500);
+    const t = setTimeout(() => pick((demo + 1) % demos.length), 3500);
     return () => clearTimeout(t);
   }, [done, demo]);
   return (
     <section className="page-pad">
       <title>{"For the Curious"}</title>
-      <div className="promo" style={{ "--accent": category(d.id).color } as React.CSSProperties}>
+      <div className="promo" style={d && { "--accent": category(d.id).color } as React.CSSProperties}>
         <div className="promo-copy">
-          <h1 className="promo-title">Ask anything.<br />Get the why.</h1>
-          <div className="promo-chips" role="group" aria-label="Sample conversations">
-            {DEMOS.map((x, i) => (
+          <div className="promo-head">
+            <h1 className="promo-title">Ask anything.<br />Get the why.</h1>
+            <div className="promo-actions desktop">
+              <Link href="/signup" className="btn">Get started</Link>
+              <Link href="/signup" className="btn btn-secondary">Log in</Link>
+            </div>
+          </div>
+          <div ref={chips} className="promo-chips" role="group" aria-label="Sample conversations">
+            {demos.map((x, i) => (
               <button key={x.id} className="chip" aria-pressed={i === demo} onClick={() => pick(i)}
                 style={{ "--c": category(x.id).color } as React.CSSProperties}>{category(x.id).label}</button>
             ))}
           </div>
         </div>
         {/* key restarts the animation when you switch topic */}
-        <ol key={d.id} className="promo-chat" aria-label={`Sample conversation about ${category(d.id).label}`}>
-          {d.chat.map(([me, text], i) => (
-            <li key={i} className={me ? "me" : "app"} style={{ "--n": i } as React.CSSProperties}
-              onAnimationEnd={i === d.chat.length - 1 ? () => setDone(true) : undefined}><span>{text}</span></li>
+        <ol key={d?.id} className="promo-chat" aria-label={d && `Sample conversation about ${category(d.id).label}`}>
+          {chat.map(([me, text], i) => (
+            <li key={i} className={`${me ? "me" : "app"}${i < shown ? "" : " wait"}`}
+              onAnimationEnd={i === chat.length - 1 ? () => setDone(true) : undefined}><span>{text}</span></li>
           ))}
         </ol>
+        {/* Same buttons: under the title on desktop, under the chat on mobile (Figma). */}
+        <div className="promo-actions mobile">
+          <Link href="/signup" className="btn">Get started</Link>
+          <Link href="/signup" className="btn btn-secondary">Log in</Link>
+        </div>
       </div>
     </section>
   );
